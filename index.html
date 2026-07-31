@@ -1597,9 +1597,9 @@ function exportHouseholdExcel(){
   const A = sumBy(owners, o=>o.mainTotal);
   const B = sumBy(state.staffCost, staffAmount);
   const C = mapSurveyGrandTotal();
-  r = blankRow(); r[0]='A'; r[1]='Kinh phí người sử dụng đất'; r[11]=A; r[12]='= Tổng'; aoa.push(r);
-  r = blankRow(); r[0]='B'; r[1]='Kinh phí tổ chức thực hiện BTGPMB'; r[11]=B; r[12]='= biểu chấm công công việc'; aoa.push(r);
-  r = blankRow(); r[0]='C'; r[1]='Kinh phí công tác đo vẽ bản đồ địa chính'; r[11]=C; r[12]='= table đo vẽ bản đồ'; aoa.push(r);
+  r = blankRow(); r[0]='A'; r[1]='Kinh phí người sử dụng đất'; r[11]=A; r[12]=''; aoa.push(r);
+  r = blankRow(); r[0]='B'; r[1]='Kinh phí tổ chức thực hiện BTGPMB'; r[11]=B; r[12]=''; aoa.push(r);
+  r = blankRow(); r[0]='C'; r[1]='Kinh phí công tác đo vẽ bản đồ địa chính'; r[11]=C; r[12]=''; aoa.push(r);
   r = blankRow(); r[1]='Tổng kinh phí (A+B+C)'; r[11]=A+B+C; r[12]='=A+B+C'; aoa.push(r);
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
