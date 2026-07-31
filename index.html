@@ -142,13 +142,13 @@
       <div class="seal">GPMB</div>
       <div>
         <h1>Phần mềm tính toán Bồi thường, Hỗ trợ, GPMB</h1>
-        <p>Các biểu tính toán &amp; xuất văn bản • Người viết: Phạm Mạnh Tùng- xây dựng ngày 31/01/2026, tỉnh Tuyên Quang</p>
+        <p>Các biểu tính toán &amp; xuất văn bản • Phạm Mạnh Tùng- 17/01/2026, tỉnh Tuyên Quang</p>
       </div>
     </div>
     <div class="head-actions">
       <button class="btn calc" onclick="tinhToan()">⟳ TÍNH TOÁN</button>
       <button class="btn" onclick="exportJSON()">⬇ Lưu dữ liệu</button>
-      <button class="btn" onclick="showJsonModal()">📋 Xem dữ liệu</button>
+      <button class="btn" onclick="showJsonModal()">📋 Xem/Sao chép dữ liệu</button>
       <label class="btn" style="cursor:pointer;">⬆ Nạp dữ liệu (.json)
         <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
       </label>
@@ -184,7 +184,7 @@
     </div>
   </div>
 </div>
-<footer>Công cụ tính toán tham khảo — vui lòng đối chiếu với quy định hiện hành của tỉnh Tuyên Quang trước khi phê duyệt, ban hành chính thức. Các mẫu văn bản xuất ra (Thông báo thu hồi đất, Quyết định, Biểu 3B...) là bản tham khảo theo cấu trúc phổ biến, cần đối chiếu với mẫu hiện hành trước khi sử dụng.</footer>
+<footer>Công cụ tính toán tham khảo — vui lòng đối chiếu với quy định hiện hành của tỉnh Tuyên Quang và văn bản pháp luật đất đai (Luật Đất đai 2024, Nghị định 151/2025/NĐ-CP và các văn bản sửa đổi) trước khi phê duyệt, ban hành chính thức. Các mẫu văn bản xuất ra (Thông báo thu hồi đất, Quyết định, Biểu 3B...) là bản tham khảo theo cấu trúc phổ biến, cần đối chiếu với mẫu hiện hành trước khi sử dụng.</footer>
 
 <script>
 /* ===================== TAB DEFINITIONS ===================== */
@@ -278,13 +278,13 @@ const state = {
   mapSurvey: [
     { id:newId(), level:0, leaf:false, code:'I', name:'CHI PHÍ CHỈNH LÝ BẢN ĐỒ ĐỊA CHÍNH - TỶ LỆ 1/1000', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
     { id:newId(), level:1, leaf:false, code:'1', name:'Chỉnh lý bản đồ địa chính thửa đất', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
-    { id:newId(), level:2, leaf:true,  code:'-', name:'Ngoại nghiệp', unit:'thửa', qty:0, difficulty:3, unitPrice:192098, zoneAllow:21896, wageIncrease:100560, note:'' },
-    { id:newId(), level:2, leaf:true,  code:'-', name:'Nội nghiệp', unit:'thửa', qty:0, difficulty:3, unitPrice:28881, zoneAllow:2786, wageIncrease:11292, note:'' },
+    { id:newId(), level:2, leaf:true,  code:'-', name:'Ngoại nghiệp', unit:'thửa', qty:8, difficulty:3, unitPrice:192098, zoneAllow:21896, wageIncrease:100560, note:'' },
+    { id:newId(), level:2, leaf:true,  code:'-', name:'Nội nghiệp', unit:'thửa', qty:8, difficulty:3, unitPrice:28881, zoneAllow:2786, wageIncrease:11292, note:'' },
     { id:newId(), level:1, leaf:false, code:'2', name:'Chi phí kiểm tra nghiệm thu - Tỷ lệ 1/1000', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
-    { id:newId(), level:2, leaf:true,  code:'-', name:'Ngoại nghiệp', unit:'thửa', qty:0, difficulty:3, unitPrice:7684, zoneAllow:876, wageIncrease:4022, note:'' },
-    { id:newId(), level:2, leaf:true,  code:'-', name:'Nội nghiệp', unit:'thửa', qty:0, difficulty:3, unitPrice:866, zoneAllow:84, wageIncrease:339, note:'Áp dụng đơn giá được UBND ban hành tại QĐ 2767/QĐ-UBND ngày 14/12/2018' },
+    { id:newId(), level:2, leaf:true,  code:'-', name:'Ngoại nghiệp', unit:'thửa', qty:8, difficulty:3, unitPrice:7684, zoneAllow:876, wageIncrease:4022, note:'' },
+    { id:newId(), level:2, leaf:true,  code:'-', name:'Nội nghiệp', unit:'thửa', qty:8, difficulty:3, unitPrice:866, zoneAllow:84, wageIncrease:339, note:'Áp dụng đơn giá được UBND ban hành tại QĐ 2767/QĐ-UBND ngày 14/12/2018' },
     { id:newId(), level:0, leaf:false, code:'II', name:'CẮM MỐC GIẢI PHÓNG MẶT BẰNG', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
-    { id:newId(), level:1, leaf:true,  code:'-', name:'Cấp địa hình III', unit:'Mốc', qty:0, difficulty:'', unitPrice:1623299, zoneAllow:0, wageIncrease:0, note:'' },
+    { id:newId(), level:1, leaf:true,  code:'-', name:'Cấp địa hình III', unit:'Mốc', qty:14, difficulty:'', unitPrice:1623299, zoneAllow:0, wageIncrease:0, note:'' },
   ],
 };
 for(let i=0;i<3;i++){ state.land.push(blankLand()); state.jobSupport.push(blankJob()); state.reward.push(blankReward()); state.crops.push(blankCrop()); state.vkt.push(blankVkt()); }
