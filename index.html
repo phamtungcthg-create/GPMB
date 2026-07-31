@@ -47,18 +47,28 @@
     color:#f6f4ee;padding:7px 10px;border-radius:5px;font-family:inherit;font-size:13px;}
   .proj-field input::placeholder{color:#8ea0b5;}
 
-  nav.jumpnav{display:flex;gap:2px;background:var(--navy-deep);padding:0 20px;overflow-x:auto;
-    border-bottom:1px solid #0a1c30;position:sticky;top:96px;z-index:19;}
-  nav.jumpnav button{background:transparent;color:#a9b8c9;padding:10px 14px;font-family:inherit;border:none;
-    font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;
-    display:flex;align-items:center;gap:7px;text-decoration:none;}
+  .layout{display:flex;align-items:flex-start;max-width:1700px;margin:0 auto;}
+  nav.jumpnav{display:flex;flex-direction:column;gap:2px;background:var(--navy-deep);padding:14px 10px;
+    border-right:1px solid #0a1c30;position:sticky;top:96px;z-index:19;width:216px;flex:none;
+    max-height:calc(100vh - 96px);overflow-y:auto;}
+  nav.jumpnav button{background:transparent;color:#a9b8c9;padding:9px 12px;font-family:inherit;border:none;
+    border-left:3px solid transparent;border-radius:5px;
+    font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+    display:flex;align-items:center;gap:9px;text-decoration:none;width:100%;text-align:left;}
   nav.jumpnav button .n{background:rgba(255,255,255,.1);border-radius:50%;width:17px;height:17px;font-size:10px;
     display:flex;align-items:center;justify-content:center;color:#cdd8e5;flex:none;}
-  nav.jumpnav button:hover{color:#fff;border-bottom-color:var(--gold-light);}
-  nav.jumpnav button.active{color:#fff;border-bottom-color:var(--gold-light);}
+  nav.jumpnav button:hover{color:#fff;background:rgba(255,255,255,.07);border-left-color:var(--gold-light);}
+  nav.jumpnav button.active{color:#fff;background:rgba(255,255,255,.1);border-left-color:var(--gold-light);}
   nav.jumpnav button.active .n{background:var(--gold);color:#241705;}
 
-  main{max-width:1500px;margin:0 auto;padding:20px 20px 60px;}
+  main{flex:1;min-width:0;padding:20px 20px 60px;}
+  @media (max-width:900px){
+    .layout{display:block;}
+    nav.jumpnav{position:static;flex-direction:row;width:100%;max-height:none;overflow-x:auto;overflow-y:hidden;
+      border-right:none;border-bottom:1px solid #0a1c30;padding:0 12px;}
+    nav.jumpnav button{width:auto;border-left:none;border-bottom:3px solid transparent;}
+    nav.jumpnav button:hover, nav.jumpnav button.active{border-left-color:transparent;border-bottom-color:var(--gold-light);}
+  }
   section.bieu{margin-bottom:34px;scroll-margin-top:150px;}
   section.bieu.hidden{display:none;}
 
@@ -155,9 +165,10 @@
   </div>
 </header>
 
-<nav class="jumpnav" id="jumpnav"></nav>
-
-<main id="main"></main>
+<div class="layout">
+  <nav class="jumpnav" id="jumpnav"></nav>
+  <main id="main"></main>
+</div>
 <div class="flash" id="flash">Đã tính toán lại toàn bộ số liệu</div>
 <div class="modal-mask hidden" id="jsonModal">
   <div class="modal-box">
@@ -263,16 +274,17 @@ const state = {
   ],
   mapSurveyVat: 8,
   otherSupport: [],
+  landMarkers: [],
   mapSurvey: [
-    { id:newId(), level:0, leaf:false, code:'Đ', name:'ĐO ĐẠC CHỈNH LÝ BẢN ĐỒ ĐỊA CHÍNH - TỶ LỆ 1/1000', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
-    { id:newId(), level:1, leaf:false, code:'I', name:'CHI PHÍ CHỈNH LÝ BẢN ĐỒ ĐỊA CHÍNH - TỶ LỆ 1/1000', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
-    { id:newId(), level:2, leaf:false, code:'1', name:'Chỉnh lý bản đồ địa chính thửa đất', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
-    { id:newId(), level:3, leaf:true,  code:'-', name:'Ngoại nghiệp', unit:'thửa', qty:0, difficulty:3, unitPrice:192098, zoneAllow:21896, wageIncrease:100560, note:'' },
-    { id:newId(), level:3, leaf:true,  code:'-', name:'Nội nghiệp', unit:'thửa', qty:0, difficulty:3, unitPrice:28881, zoneAllow:2786, wageIncrease:11292, note:'' },
-    { id:newId(), level:1, leaf:false, code:'II', name:'CHI PHÍ KIỂM TRA NGHIỆM THU - TỶ LỆ 1/1000', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
-    { id:newId(), level:2, leaf:false, code:'2', name:'Chỉnh lý bản đồ địa chính thửa đất', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
-    { id:newId(), level:3, leaf:true,  code:'-', name:'Ngoại nghiệp', unit:'thửa', qty:0, difficulty:3, unitPrice:7684, zoneAllow:876, wageIncrease:4022, note:'' },
-    { id:newId(), level:3, leaf:true,  code:'-', name:'Nội nghiệp', unit:'thửa', qty:0, difficulty:3, unitPrice:866, zoneAllow:84, wageIncrease:339, note:'Áp dụng đơn giá được UBND ban hành tại QĐ 2767/QĐ-UBND ngày 14/12/2018' },
+    { id:newId(), level:0, leaf:false, code:'I', name:'CHI PHÍ CHỈNH LÝ BẢN ĐỒ ĐỊA CHÍNH - TỶ LỆ 1/1000', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
+    { id:newId(), level:1, leaf:false, code:'1', name:'Chỉnh lý bản đồ địa chính thửa đất', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
+    { id:newId(), level:2, leaf:true,  code:'-', name:'Ngoại nghiệp', unit:'thửa', qty:8, difficulty:3, unitPrice:192098, zoneAllow:21896, wageIncrease:100560, note:'' },
+    { id:newId(), level:2, leaf:true,  code:'-', name:'Nội nghiệp', unit:'thửa', qty:8, difficulty:3, unitPrice:28881, zoneAllow:2786, wageIncrease:11292, note:'' },
+    { id:newId(), level:1, leaf:false, code:'2', name:'Chi phí kiểm tra nghiệm thu - Tỷ lệ 1/1000', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
+    { id:newId(), level:2, leaf:true,  code:'-', name:'Ngoại nghiệp', unit:'thửa', qty:8, difficulty:3, unitPrice:7684, zoneAllow:876, wageIncrease:4022, note:'' },
+    { id:newId(), level:2, leaf:true,  code:'-', name:'Nội nghiệp', unit:'thửa', qty:8, difficulty:3, unitPrice:866, zoneAllow:84, wageIncrease:339, note:'Áp dụng đơn giá được UBND ban hành tại QĐ 2767/QĐ-UBND ngày 14/12/2018' },
+    { id:newId(), level:0, leaf:false, code:'II', name:'CẮM MỐC GIẢI PHÓNG MẶT BẰNG', unit:'', qty:'', difficulty:'', unitPrice:'', zoneAllow:'', wageIncrease:'', note:'' },
+    { id:newId(), level:1, leaf:true,  code:'-', name:'Cấp địa hình III', unit:'Mốc', qty:14, difficulty:'', unitPrice:1623299, zoneAllow:0, wageIncrease:0, note:'' },
   ],
 };
 for(let i=0;i<3;i++){ state.land.push(blankLand()); state.jobSupport.push(blankJob()); state.reward.push(blankReward()); state.crops.push(blankCrop()); state.vkt.push(blankVkt()); }
@@ -282,11 +294,12 @@ function blankLand(){ return { id:newId(), name:'', byear:'', cccd:'', mapSheet:
 function blankJob(){ return { id:newId(), name:'', byear:'', cccd:'', areaTaken:0, landType:'HNK', pos:'1', rate:2, note:'' }; }
 function blankReward(){ return { id:newId(), name:'', byear:'', cccd:'', mapSheet:'', plot:'', area:0, areaTaken:0, landType:'HNK', pos:'1', unitReward:0, note:'' }; }
 function blankCrop(){ return { id:newId(), name:'', byear:'', cccd:'', mapSheet:'', plot:'', areaTaken:0, landType:'HNK', cropName:'', note:'' }; }
-function blankVkt(){ return { id:newId(), name:'', byear:'', cccd:'', workName:'', unit:'m2', qty:0, price:0, note:'' }; }
-function blankMapRow(level){
-  const leaf = level>=3;
+function blankVkt(){ return { id:newId(), name:'', byear:'', cccd:'', workName:'', unit:'m2', qty:0, price:0, heso:1, note:'' }; }
+function blankMarker(){ return { id:newId(), name:'', qty:0, price:0, note:'' }; }
+function blankMapRow(level, leaf){
+  if(leaf===undefined) leaf = true;
   return { id:newId(), level, leaf,
-    code: leaf ? '-' : (level===0?'Đ':level===1?'I':String(level)),
+    code: leaf ? '-' : (level===0?'':String(level+1)),
     name:'', unit: leaf?'thửa':'', qty: leaf?0:'', difficulty: leaf?3:'',
     unitPrice: leaf?0:'', zoneAllow: leaf?0:'', wageIncrease: leaf?0:'', note:'' };
 }
@@ -311,7 +324,9 @@ function landAmount(r){ return num(r.areaTaken) * unitPriceFor(r.landType, r.pos
 function jobAmount(r){ return num(r.areaTaken) * unitPriceFor(r.landType, r.pos) * num(r.rate); }
 function rewardAmount(r){ return num(r.areaTaken) * num(r.unitReward); }
 function cropAmount(r){ return num(r.areaTaken) * cropPriceByName(r.cropName); }
-function vktAmount(r){ return num(r.qty) * num(r.price); }
+function vktAmount(r){ return num(r.qty) * num(r.price) * (r.heso===''||r.heso===undefined||r.heso===null ? 1 : num(r.heso)); }
+function markerAmount(r){ return num(r.qty) * num(r.price); }
+function markerTotal(){ return sumBy(state.landMarkers, markerAmount); }
 function otherSupportAmount(r){
   if(r.category==='life') return num(r.ricePrice) * num(r.riceKg) * num(r.months) * num(r.persons);
   if(r.category==='production') return num(r.areaTaken) >= PRODUCTION_SUPPORT_THRESHOLD ? PRODUCTION_SUPPORT_AMOUNT : 0;
@@ -330,32 +345,39 @@ function mapRowCalc(r){
 }
 function computeMapSurveyAmounts(){
   const rows = state.mapSurvey;
-  const amt = new Array(rows.length).fill(0);
-  const calc = new Array(rows.length).fill(null);
-  rows.forEach((r,i)=>{ if(r.leaf){ const c = mapRowCalc(r); calc[i]=c; amt[i]=c.amount; } });
+  const n = rows.length;
+  const amt = new Array(n).fill(0), sp = new Array(n).fill(0), pc = new Array(n).fill(0),
+        cong = new Array(n).fill(0), tang = new Array(n).fill(0), tong = new Array(n).fill(0);
+  const calc = new Array(n).fill(null);
+  rows.forEach((r,i)=>{
+    if(r.leaf){
+      const c = mapRowCalc(r); calc[i]=c; amt[i]=c.amount;
+      sp[i]=num(r.unitPrice); pc[i]=num(r.zoneAllow); cong[i]=c.cong; tang[i]=num(r.wageIncrease); tong[i]=c.tong;
+    }
+  });
   const maxLevel = rows.reduce((m,r)=>Math.max(m,r.level),0);
   for(let lvl=maxLevel-1; lvl>=0; lvl--){
     rows.forEach((r,i)=>{
       if(r.level===lvl && !r.leaf){
-        let sum=0;
+        let s={amt:0,sp:0,pc:0,cong:0,tang:0,tong:0};
         for(let j=i+1;j<rows.length;j++){
           if(rows[j].level<=lvl) break;
-          if(rows[j].level===lvl+1) sum += amt[j];
+          if(rows[j].level===lvl+1){ s.amt+=amt[j]; s.sp+=sp[j]; s.pc+=pc[j]; s.cong+=cong[j]; s.tang+=tang[j]; s.tong+=tong[j]; }
         }
-        amt[i]=sum;
+        amt[i]=s.amt; sp[i]=s.sp; pc[i]=s.pc; cong[i]=s.cong; tang[i]=s.tang; tong[i]=s.tong;
       }
     });
   }
-  return { amt, calc };
+  return { amt, calc, sp, pc, cong, tang, tong };
 }
-function mapSurveyTotal(){ // B = tổng cộng (I+II) = tổng các dòng cấp 0
+function mapSurveyTotal(){ // B = CỘNG (I+II) = tổng các dòng cấp 0
   const { amt } = computeMapSurveyAmounts();
   let sum=0;
   state.mapSurvey.forEach((r,i)=>{ if(r.level===0) sum += amt[i]; });
   return sum;
 }
 function mapSurveyVatAmount(){ return mapSurveyTotal() * (num(state.mapSurveyVat)/100); }
-function mapSurveyGrandTotal(){ return mapSurveyTotal() + mapSurveyVatAmount(); }
+function mapSurveyGrandTotal(){ return mapSurveyTotal() + mapSurveyVatAmount() + markerTotal(); }
 function mapSubtreeEnd(idx){
   const lvl = state.mapSurvey[idx].level;
   let end = idx;
@@ -370,18 +392,19 @@ function addMapChild(parentId){
   if(idx<0) return;
   const parentLevel = state.mapSurvey[idx].level;
   const end = mapSubtreeEnd(idx);
-  state.mapSurvey.splice(end+1, 0, blankMapRow(parentLevel+1));
+  state.mapSurvey.splice(end+1, 0, blankMapRow(parentLevel+1, true));
   tinhToan();
 }
 function addMapSibling(id){
   const idx = state.mapSurvey.findIndex(r=>r.id===id);
   if(idx<0) return;
   const lvl = state.mapSurvey[idx].level;
+  const leaf = state.mapSurvey[idx].leaf;
   const end = mapSubtreeEnd(idx);
-  state.mapSurvey.splice(end+1, 0, blankMapRow(lvl));
+  state.mapSurvey.splice(end+1, 0, blankMapRow(lvl, leaf));
   tinhToan();
 }
-function addMapSection(){ state.mapSurvey.push(blankMapRow(0)); tinhToan(); }
+function addMapSection(){ state.mapSurvey.push(blankMapRow(0, false)); tinhToan(); }
 function delMapRow(id){
   const idx = state.mapSurvey.findIndex(r=>r.id===id);
   if(idx<0) return;
@@ -529,7 +552,7 @@ function viewLegal(){
   return `
   <div class="panel-head"><div><h2><span class="tag">CC</span>Danh mục căn cứ (các quyết định, văn bản pháp lý)</h2>
     <p>Danh sách các căn cứ pháp lý sẽ được chèn tự động vào phần "Căn cứ..." của Thông báo thu hồi đất, Quyết định khi xuất văn bản</p></div>
-    <div class="toolbar"><button class="btn2 outline" onclick="addRow('legalBasis')">+ Thêm căn cứ</button></div>
+    <div class="toolbar"><button class="btn2 outline" onclick="addRow('legalBasis')">+ Thêm căn cứ</button><button class="btn2 gold" onclick="exportLegalExcel()">📊 Xuất Excel</button></div>
   </div>
   <div class="card"><div class="table-wrap"><table>
     <thead><tr><th>STT</th><th>Nội dung căn cứ</th><th></th></tr></thead>
@@ -573,7 +596,7 @@ function viewLand(){
   return `
   <div class="panel-head"><div><h2><span class="tag">1</span>Biểu đất</h2>
     <p>Danh sách thửa đất thu hồi và tiền bồi thường đất (Diện tích thu hồi × Đơn giá theo vị trí)</p></div>
-    <div class="toolbar">${importBtn('land')}<button class="btn2 outline" onclick="addRow('land')">+ Thêm dòng</button></div>
+    <div class="toolbar">${importBtn('land')}<button class="btn2 outline" onclick="addRow('land')">+ Thêm dòng</button><button class="btn2 gold" onclick="exportLandExcel()">📊 Xuất Excel</button></div>
   </div>
   <div class="card"><div class="table-wrap"><table>
     <thead><tr>
@@ -620,6 +643,7 @@ function viewJob(){
       ${importBtn('jobSupport')}
       <button class="btn2 outline" onclick="copyFromLand('jobSupport')">⇩ Lấy dữ liệu từ Biểu đất</button>
       <button class="btn2 outline" onclick="addRow('jobSupport')">+ Thêm dòng</button>
+      <button class="btn2 gold" onclick="exportJobExcel()">📊 Xuất Excel</button>
     </div>
   </div>
   <div class="card"><div class="table-wrap"><table>
@@ -665,6 +689,7 @@ function viewReward(){
       ${importBtn('reward')}
       <button class="btn2 outline" onclick="copyFromLand('reward')">⇩ Lấy dữ liệu từ Biểu đất</button>
       <button class="btn2 outline" onclick="addRow('reward')">+ Thêm dòng</button>
+      <button class="btn2 gold" onclick="exportRewardExcel()">📊 Xuất Excel</button>
     </div>
   </div>
   <div class="card"><div class="table-wrap"><table>
@@ -708,8 +733,9 @@ function viewCrops(){
     <p>Bồi thường cây cối, hoa màu — Thành tiền = Diện tích/số lượng × Đơn giá (theo Bảng giá hoa màu)</p></div>
     <div class="toolbar">
       ${importBtn('crops')}
-      <button class="btn2 outline" onclick="copyFromLand('crops')">⇩ Lấy dữ liệu từ Biểu đất (tên, năm sinh, CCCD, tờ bản đồ, số thửa)</button>
+      <button class="btn2 outline" onclick="copyFromLand('crops')">⇩ Lấy dữ liệu từ Biểu đất (tên, năm sinh, CCCD, tờ bản đồ, số thửa, DT thu hồi, loại đất)</button>
       <button class="btn2 outline" onclick="addRow('crops')">+ Thêm dòng</button>
+      <button class="btn2 gold" onclick="exportCropsExcel()">📊 Xuất Excel</button>
     </div>
   </div>
   <div class="card"><div class="table-wrap"><table>
@@ -738,6 +764,7 @@ function viewVkt(){
       <td><input class="cell" data-f="unit" value="${esc(r.unit)}" style="width:80px" placeholder="m2/md/cái"></td>
       <td><input class="cell num" data-f="qty" value="${r.qty}" style="width:80px"></td>
       <td><input class="cell num" data-f="price" value="${r.price}" style="width:100px"></td>
+      <td><input class="cell num" data-f="heso" value="${r.heso===undefined||r.heso===''?1:r.heso}" style="width:70px" title="Hệ số điều chỉnh (VD chất lượng còn lại, hệ số khu vực...)"></td>
       <td><input class="cell num nums" value="${fmt(amount)}" readonly style="width:110px;font-weight:700;color:var(--navy)"></td>
       <td><input class="cell" data-f="note" value="${esc(r.note)}" style="width:110px"></td>
       <td><button class="rowbtn" onclick="delRow('vkt',${r.id})">✕</button></td>
@@ -746,44 +773,45 @@ function viewVkt(){
   const total = sumBy(state.vkt, vktAmount);
   return `
   <div class="panel-head"><div><h2><span class="tag">5</span>Biểu VKT (vật kiến trúc, công trình trên đất)</h2>
-    <p>Bồi thường nhà, công trình, vật kiến trúc — Thành tiền = Khối lượng × Đơn giá</p></div>
-    <div class="toolbar">${importBtn('vkt')}<button class="btn2 outline" onclick="addRow('vkt')">+ Thêm dòng</button></div>
+    <p>Bồi thường nhà, công trình, vật kiến trúc — Thành tiền = Khối lượng × Đơn giá × Hệ số</p></div>
+    <div class="toolbar">${importBtn('vkt')}<button class="btn2 outline" onclick="addRow('vkt')">+ Thêm dòng</button><button class="btn2 gold" onclick="exportVktExcel()">📊 Xuất Excel</button></div>
   </div>
   <div class="card"><div class="table-wrap"><table>
     <thead><tr>
       <th>STT</th><th>Chủ sở hữu</th><th>Năm sinh</th><th>Số CCCD</th><th>Tên công trình</th>
-      <th>Đơn vị tính</th><th class="num">Khối lượng</th><th class="num">Đơn giá (đ)</th><th class="num">Thành tiền (đ)</th><th>Ghi chú</th><th></th>
+      <th>Đơn vị tính</th><th class="num">Khối lượng</th><th class="num">Đơn giá (đ)</th><th class="num">Hệ số</th><th class="num">Thành tiền (đ)</th><th>Ghi chú</th><th></th>
     </tr></thead>
     <tbody>${rows}
-      <tr class="total-row"><td colspan="8">TỔNG BỒI THƯỜNG VẬT KIẾN TRÚC</td><td class="num nums">${fmt(total)}</td><td colspan="2"></td></tr>
+      <tr class="total-row"><td colspan="9">TỔNG BỒI THƯỜNG VẬT KIẾN TRÚC</td><td class="num nums">${fmt(total)}</td><td colspan="2"></td></tr>
     </tbody>
   </table></div></div>
+  <p class="note">Hệ số dùng để điều chỉnh theo tỷ lệ chất lượng còn lại, hệ số khu vực... theo quy định hiện hành (mặc định = 1 nếu không điều chỉnh).</p>
   `;
 }
 
 /* ============= ĐO VẼ BẢN ĐỒ (DỰ TOÁN LẬP/CHỈNH LÝ BẢN ĐỒ ĐỊA CHÍNH) ============= */
 function viewMapSurvey(){
-  const { amt, calc } = computeMapSurveyAmounts();
+  const { amt, calc, sp, pc, cong, tang, tong } = computeMapSurveyAmounts();
   const rows = state.mapSurvey.map((r,i)=>{
     const isLeaf = r.leaf;
-    const c = isLeaf ? calc[i] : null;
     const amount = amt[i];
     const indent = 14 * r.level;
-    const rowStyle = !isLeaf ? `font-weight:700;${r.level<=1?'text-transform:uppercase;':''}background:${r.level===0?'#eef1f5':r.level===1?'#f6f4ee':'#fff'};` : '';
+    const rowStyle = !isLeaf ? `font-weight:700;${r.level===0?'text-transform:uppercase;':''}background:${r.level===0?'#eef1f5':'#f6f4ee'};` : '';
     const nameField = isLeaf
       ? `<input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Nội dung công việc" style="padding-left:${indent}px;min-width:150px">`
       : `<input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Tên hạng mục" style="padding-left:${indent}px;font-weight:700;min-width:170px">`;
+    const aggStyle = !isLeaf ? 'font-weight:700;' : '';
     return `<tr data-table="mapSurvey" data-id="${r.id}" style="${rowStyle}">
       <td><input class="cell" data-f="code" value="${esc(r.code)}" style="width:44px;text-align:center;font-weight:700"></td>
       <td>${nameField}</td>
       <td>${isLeaf ? `<input class="cell" data-f="unit" value="${esc(r.unit)}" style="width:64px">` : ''}</td>
       <td>${isLeaf ? `<input class="cell num" data-f="qty" value="${r.qty}" style="width:60px">` : ''}</td>
       <td>${isLeaf ? `<input class="cell num" data-f="difficulty" value="${esc(r.difficulty)}" style="width:50px">` : ''}</td>
-      <td>${isLeaf ? `<input class="cell num" data-f="unitPrice" value="${r.unitPrice}" style="width:90px">` : ''}</td>
-      <td>${isLeaf ? `<input class="cell num" data-f="zoneAllow" value="${r.zoneAllow}" style="width:90px">` : ''}</td>
-      <td class="num nums">${isLeaf ? fmt(c.cong) : ''}</td>
-      <td>${isLeaf ? `<input class="cell num" data-f="wageIncrease" value="${r.wageIncrease}" style="width:90px">` : ''}</td>
-      <td class="num nums">${isLeaf ? fmt(c.tong) : ''}</td>
+      <td>${isLeaf ? `<input class="cell num" data-f="unitPrice" value="${r.unitPrice}" style="width:90px">` : `<span class="num nums" style="${aggStyle}">${fmt(sp[i])}</span>`}</td>
+      <td>${isLeaf ? `<input class="cell num" data-f="zoneAllow" value="${r.zoneAllow}" style="width:90px">` : `<span class="num nums" style="${aggStyle}">${fmt(pc[i])}</span>`}</td>
+      <td class="num nums" style="${aggStyle}">${fmt(cong[i])}</td>
+      <td>${isLeaf ? `<input class="cell num" data-f="wageIncrease" value="${r.wageIncrease}" style="width:90px">` : `<span class="num nums" style="${aggStyle}">${fmt(tang[i])}</span>`}</td>
+      <td class="num nums" style="${aggStyle}">${fmt(tong[i])}</td>
       <td class="num nums" style="${!isLeaf?'font-weight:700;color:var(--navy)':''}">${fmt(amount)}</td>
       <td>${isLeaf ? `<input class="cell" data-f="note" value="${esc(r.note)}" style="width:110px">` : ''}</td>
       <td style="white-space:nowrap">
@@ -795,22 +823,22 @@ function viewMapSurvey(){
   const B = mapSurveyTotal(), C = mapSurveyVatAmount(), T = mapSurveyGrandTotal();
   return `
   <div class="panel-head"><div><h2><span class="tag">10</span>Dự toán đo đạc, lập/chỉnh lý bản đồ địa chính</h2>
-    <p>Chi phí đo vẽ, chỉnh lý bản đồ trích đo thu hồi đất — Thành tiền dòng chi tiết = Tổng cộng đơn giá × Khối lượng; các dòng mục lớn tự cộng từ các dòng con bên dưới</p></div>
-    <div class="toolbar"><button class="btn2 outline" onclick="addMapSection()">+ Thêm hạng mục lớn</button></div>
+    <p>Chi phí đo vẽ, chỉnh lý bản đồ trích đo thu hồi đất và cắm mốc GPMB — Thành tiền dòng chi tiết = Tổng cộng đơn giá × Khối lượng; các dòng mục lớn tự cộng từ các dòng con bên dưới</p></div>
+    <div class="toolbar"><button class="btn2 outline" onclick="addMapSection()">+ Thêm hạng mục lớn</button><button class="btn2 gold" onclick="exportMapSurveyExcel()">📊 Xuất Excel</button></div>
   </div>
   <div class="card"><div class="table-wrap"><table>
     <thead><tr>
       <th>TT</th><th>Nội dung công việc</th><th>ĐVT</th><th class="num">Khối lượng</th><th class="num">Khó khăn</th>
       <th class="num">Đơn giá sản phẩm</th><th class="num">PC khu vực 0,7</th><th class="num">Cộng đơn giá SP</th>
-      <th class="num">Chi phí tăng thêm (lương cơ sở)</th><th class="num">Tổng cộng đơn giá</th><th class="num">Thành tiền (đ)</th><th>Ghi chú</th><th></th>
+      <th class="num">Lương cơ sở từ (hệ số 0,683)</th><th class="num">Tổng cộng đơn giá</th><th class="num">Thành tiền (đ)</th><th>Ghi chú</th><th></th>
     </tr></thead>
     <tbody>${rows}
-      <tr class="total-row"><td colspan="10">B. TỔNG CỘNG (I+II)</td><td class="num nums">${fmt(B)}</td><td colspan="2"></td></tr>
+      <tr class="total-row"><td colspan="10">B. CỘNG (I+II)</td><td class="num nums">${fmt(B)}</td><td colspan="2"></td></tr>
       <tr><td colspan="10">C. Thuế VAT (<input class="cell num" style="width:44px;display:inline-block" value="${num(state.mapSurveyVat)}" onchange="state.mapSurveyVat=this.value;tinhToan()">%)</td><td class="num nums">${fmt(C)}</td><td colspan="2"></td></tr>
       <tr class="total-row"><td colspan="10">TỔNG CỘNG = B + C</td><td class="num nums" style="color:var(--red)">${fmt(T)}</td><td colspan="2"></td></tr>
     </tbody>
   </table></div></div>
-  <p class="note">Cấu trúc mặc định gồm: <b>Đ</b> (mục lớn) → <b>I / II</b> (nhóm chi phí: chỉnh lý bản đồ, kiểm tra nghiệm thu) → <b>1 / 2</b> (công việc) → dòng chi tiết Ngoại nghiệp/Nội nghiệp. Dùng nút "+" trên mỗi dòng để thêm dòng con/dòng cùng cấp, nút "✕" để xoá dòng (xoá luôn các dòng con bên dưới nếu có). Sau khi sửa số liệu, bấm ra ngoài ô hoặc bấm nút TÍNH TOÁN để cập nhật các dòng tổng.</p>
+  <p class="note">Cấu trúc mặc định gồm: <b>I</b> (chi phí chỉnh lý bản đồ, gồm mục 1 chỉnh lý và mục 2 kiểm tra nghiệm thu, mỗi mục có dòng Ngoại nghiệp/Nội nghiệp) và <b>II</b> (cắm mốc giải phóng mặt bằng theo cấp địa hình). Dùng nút "+" trên mỗi dòng để thêm dòng con/dòng cùng cấp, nút "✕" để xoá dòng (xoá luôn các dòng con bên dưới nếu có). Sau khi sửa số liệu, bấm ra ngoài ô hoặc bấm nút TÍNH TOÁN để cập nhật các dòng tổng.</p>
   `;
 }
 
@@ -842,6 +870,7 @@ function lifeSupportTable(){
     <div class="toolbar">
       <button class="btn2 outline" onclick="copyFromLandToOtherSupport('life')">⬇ Lấy dữ liệu từ Biểu đất</button>
       <button class="btn2 outline" onclick="addOtherSupportRow('life')">+ Thêm dòng</button>
+      <button class="btn2 gold" onclick="exportOtherSupportExcel('life')">📊 Xuất Excel</button>
     </div></div>
     <div class="cardbody"><div class="table-wrap"><table>
     <thead><tr><th>STT</th><th>Họ tên</th><th>Năm sinh</th><th>Số CCCD</th><th>Thu hồi đất</th>
@@ -876,6 +905,7 @@ function productionSupportTable(){
     <div class="toolbar">
       <button class="btn2 outline" onclick="copyFromLandToOtherSupport('production')">⬇ Lấy dữ liệu từ Biểu đất</button>
       <button class="btn2 outline" onclick="addOtherSupportRow('production')">+ Thêm dòng</button>
+      <button class="btn2 gold" onclick="exportOtherSupportExcel('production')">📊 Xuất Excel</button>
     </div></div>
     <div class="cardbody"><div class="table-wrap"><table>
     <thead><tr><th>STT</th><th>Họ tên</th><th>Năm sinh</th><th>Số CCCD</th><th class="num">Diện tích thu hồi (m²)</th>
@@ -911,6 +941,7 @@ function graveSupportTable(){
     <div class="toolbar">
       <button class="btn2 outline" onclick="copyFromLandToOtherSupport('grave')">⬇ Lấy dữ liệu từ Biểu đất</button>
       <button class="btn2 outline" onclick="addOtherSupportRow('grave')">+ Thêm dòng</button>
+      <button class="btn2 gold" onclick="exportOtherSupportExcel('grave')">📊 Xuất Excel</button>
     </div></div>
     <div class="cardbody"><div class="table-wrap"><table>
     <thead><tr><th>STT</th><th>Họ tên</th><th>Năm sinh</th><th>Số CCCD</th><th>Nội dung</th><th>ĐVT</th>
@@ -949,7 +980,7 @@ function viewLandPrice(){
   return `
   <div class="panel-head"><div><h2><span class="tag">7</span>Bảng giá đất</h2>
     <p>Đơn giá đất (đ/m²) theo loại đất và vị trí — dùng để tính "Biểu đất", "Hỗ trợ chuyển đổi nghề"</p></div>
-    <div class="toolbar">${importBtn('landPrices')}<button class="btn2 outline" onclick="addRow('landPrices')">+ Thêm loại đất</button></div>
+    <div class="toolbar">${importBtn('landPrices')}<button class="btn2 outline" onclick="addRow('landPrices')">+ Thêm loại đất</button><button class="btn2 gold" onclick="exportLandPriceExcel()">📊 Xuất Excel</button></div>
   </div>
   <div class="card"><div class="table-wrap"><table>
     <thead><tr><th>STT</th><th>Loại đất</th><th>Mã đất</th><th class="num">Vị trí 1</th><th class="num">Vị trí 2</th><th class="num">Vị trí 3</th><th class="num">Vị trí 4</th><th></th></tr></thead>
@@ -971,7 +1002,7 @@ function viewCropPrice(){
   return `
   <div class="panel-head"><div><h2><span class="tag">8</span>Bảng giá hoa màu</h2>
     <p>Đơn giá cây cối, hoa màu — dùng để tính biểu "Hoa màu"</p></div>
-    <div class="toolbar">${importBtn('cropPrices')}<button class="btn2 outline" onclick="addRow('cropPrices')">+ Thêm loại cây</button></div>
+    <div class="toolbar">${importBtn('cropPrices')}<button class="btn2 outline" onclick="addRow('cropPrices')">+ Thêm loại cây</button><button class="btn2 gold" onclick="exportCropPriceExcel()">📊 Xuất Excel</button></div>
   </div>
   <div class="card"><div class="table-wrap"><table>
     <thead><tr><th>STT</th><th>Tên cây cối</th><th>Đơn vị tính</th><th class="num">Đơn giá (đ)</th><th></th></tr></thead>
@@ -998,7 +1029,7 @@ function viewStaff(){
   return `
   <div class="panel-head"><div><h2><span class="tag">9</span>Chấm công công việc</h2>
     <p>Chi phí tổ chức thực hiện bồi thường, hỗ trợ, tái định cư và cưỡng chế thu hồi đất (QĐ 05/QĐ-UBND, 17/01/2026, tỉnh Tuyên Quang)</p></div>
-    <div class="toolbar"><button class="btn2 outline" onclick="addStaffRow()">+ Thêm khoản chi</button></div>
+    <div class="toolbar"><button class="btn2 outline" onclick="addStaffRow()">+ Thêm khoản chi</button><button class="btn2 gold" onclick="exportStaffExcel()">📊 Xuất Excel</button></div>
   </div>
   <div class="card"><div class="table-wrap"><table>
     <thead><tr><th>Mục</th><th>Nội dung chi</th><th>Đơn vị tính</th><th class="num">Mức chi (đ)</th><th class="num">Số ngày công</th><th class="num">Thành tiền (đ)</th></tr></thead>
@@ -1173,7 +1204,7 @@ function viewExport(){
 
 /* ===================== EVENTS / CRUD ===================== */
 function addRow(table){
-  const makers = { land:blankLand, jobSupport:blankJob, reward:blankReward, crops:blankCrop, vkt:blankVkt,
+  const makers = { land:blankLand, jobSupport:blankJob, reward:blankReward, crops:blankCrop, vkt:blankVkt, landMarkers:blankMarker,
     legalBasis:()=>({id:newId(),text:''}),
     landPrices:()=>({id:newId(),code:'',name:'',p1:0,p2:0,p3:0,p4:0}),
     cropPrices:()=>({id:newId(),name:'',unit:'',price:0}) };
@@ -1187,7 +1218,7 @@ function copyFromLand(target){
   filled.forEach(l=>{
     if(target==='jobSupport'){ state.jobSupport.push({ id:newId(), name:l.name, byear:l.byear, cccd:l.cccd, areaTaken:l.areaTaken, landType:l.landType, pos:l.pos, rate:2.5, note:'' }); }
     if(target==='reward'){ state.reward.push({ id:newId(), name:l.name, byear:l.byear, cccd:l.cccd, mapSheet:l.mapSheet, plot:l.plot, area:l.area, areaTaken:l.areaTaken, landType:l.landType, pos:l.pos, unitReward:0, note:'' }); }
-    if(target==='crops'){ state.crops.push({ id:newId(), name:l.name, byear:l.byear, cccd:l.cccd, mapSheet:l.mapSheet, plot:l.plot, areaTaken:0, landType:l.landType, cropName:'', note:'' }); }
+    if(target==='crops'){ state.crops.push({ id:newId(), name:l.name, byear:l.byear, cccd:l.cccd, mapSheet:l.mapSheet, plot:l.plot, areaTaken:l.areaTaken, landType:l.landType, cropName:'', note:'' }); }
   });
   state[target] = state[target].filter(r=>r.name);
   tinhToan();
@@ -1249,7 +1280,10 @@ function updateRowComputed(table, tr, row){
     tds[10].querySelector('input').value = fmt(cropAmount(row));
   }
   if(table==='vkt'){
-    tds[8].querySelector('input').value = fmt(vktAmount(row));
+    tds[9].querySelector('input').value = fmt(vktAmount(row));
+  }
+  if(table==='landMarkers'){
+    tds[3].querySelector('input').value = fmt(markerAmount(row));
   }
   if(table==='staffCost'){ tds[5].textContent = fmt(staffAmount(row)); }
   if(table==='otherSupport'){
@@ -1266,7 +1300,8 @@ const IMPORT_MAPS = {
   jobSupport:{name:['chủ sử dụng','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], areaTaken:['dt thu hồi','thu hồi'], landType:['loại đất','mã đất'], pos:['vị trí'], rate:['mức hỗ trợ','hệ số'], note:['ghi chú']},
   reward:    {name:['chủ sử dụng','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], mapSheet:['tờ bản đồ'], plot:['số thửa','thửa'], area:['diện tích (m2)','diện tích'], areaTaken:['dt thu hồi','thu hồi'], landType:['loại đất','mã đất'], pos:['vị trí'], unitReward:['mức thưởng'], note:['ghi chú']},
   crops:     {name:['chủ sử dụng','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], mapSheet:['tờ bản đồ'], plot:['số thửa','thửa'], areaTaken:['dt / số lượng','số lượng','diện tích'], landType:['loại đất'], cropName:['loại cây','tên cây'], note:['ghi chú']},
-  vkt:       {name:['chủ sở hữu','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], workName:['tên công trình','công trình','hạng mục'], unit:['đơn vị tính','đơn vị'], qty:['khối lượng','số lượng'], price:['đơn giá'], note:['ghi chú']},
+  vkt:       {name:['chủ sở hữu','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], workName:['tên công trình','công trình','hạng mục'], unit:['đơn vị tính','đơn vị'], qty:['khối lượng','số lượng'], price:['đơn giá'], heso:['hệ số','he so'], note:['ghi chú']},
+  landMarkers:{name:['nội dung','tên'], qty:['số mốc','số lượng'], price:['đơn giá'], note:['ghi chú']},
   landPrices:{name:['loại đất','tên'], code:['mã đất','mã'], p1:['vị trí 1'], p2:['vị trí 2'], p3:['vị trí 3'], p4:['vị trí 4']},
   cropPrices:{name:['tên cây','tên'], unit:['đơn vị tính','đơn vị'], price:['đơn giá']},
 };
@@ -1291,7 +1326,7 @@ function importExcelToTable(table, evt){
       const map = IMPORT_MAPS[table];
       const colIdx = {};
       Object.keys(map).forEach(field=>{ colIdx[field] = findColIndex(headers, map[field]); });
-      const makers = { land:blankLand, jobSupport:blankJob, reward:blankReward, crops:blankCrop, vkt:blankVkt,
+      const makers = { land:blankLand, jobSupport:blankJob, reward:blankReward, crops:blankCrop, vkt:blankVkt, landMarkers:blankMarker,
         landPrices:()=>({id:newId(),code:'',name:'',p1:0,p2:0,p3:0,p4:0}),
         cropPrices:()=>({id:newId(),name:'',unit:'',price:0}) };
       let added = 0;
@@ -1372,6 +1407,99 @@ function sheetWithTitle(dataRows, extraTitleLines){
   titleLines.forEach((t,i)=>{ ws['!merges'].push({s:{r:i,c:0}, e:{r:i,c:Math.max(ncols-1,0)}}); });
   return ws;
 }
+/* ===================== XUẤT EXCEL RIÊNG CHO TỪNG BẢNG BIỂU ===================== */
+function safeFileName(s){ return String(s||'').replace(/[\\/:*?"<>|]/g,'').trim(); }
+function projectPrefix(){ return safeFileName(state.project.name) || 'GPMB'; }
+function downloadSheet(rows, sheetName, suffix, extraTitleLines){
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sheetWithTitle(rows, extraTitleLines), String(sheetName).slice(0,31));
+  XLSX.writeFile(wb, `${projectPrefix()} - ${suffix}.xlsx`);
+}
+function exportLegalExcel(){
+  const rows = state.legalBasis.filter(r=>r.text).map((r,i)=>({STT:i+1,'Nội dung căn cứ':r.text}));
+  downloadSheet(rows, 'Can cu phap ly', 'CC. Can cu phap ly');
+}
+function exportLandExcel(){
+  const rows = state.land.filter(r=>r.name).map((r,i)=>({
+    STT:i+1,'Chủ sử dụng':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Tờ bản đồ':r.mapSheet,'Số thửa':r.plot,
+    'Diện tích (m2)':num(r.area),'DT thu hồi (m2)':num(r.areaTaken),'DT còn lại (m2)':num(r.area)-num(r.areaTaken),
+    'Loại đất':r.landType,'Vị trí':r.pos,'Đơn giá (đ/m2)':unitPriceFor(r.landType,r.pos),'Thành tiền (đ)':landAmount(r),'Ghi chú':r.note }));
+  downloadSheet(rows, 'Bieu dat', '1. Bieu dat');
+}
+function exportJobExcel(){
+  const rows = state.jobSupport.filter(r=>r.name).map((r,i)=>({
+    STT:i+1,'Chủ sử dụng':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'DT thu hồi (m2)':num(r.areaTaken),
+    'Loại đất':r.landType,'Vị trí':r.pos,'Đơn giá (đ/m2)':unitPriceFor(r.landType,r.pos),'Mức hỗ trợ (lần)':num(r.rate),'Thành tiền (đ)':jobAmount(r),'Ghi chú':r.note }));
+  downloadSheet(rows, 'Ho tro chuyen doi nghe', '2. Ho tro chuyen doi nghe');
+}
+function exportRewardExcel(){
+  const rows = state.reward.filter(r=>r.name).map((r,i)=>({
+    STT:i+1,'Chủ sử dụng':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Tờ bản đồ':r.mapSheet,'Số thửa':r.plot,
+    'Diện tích (m2)':num(r.area),'DT thu hồi (m2)':num(r.areaTaken),'Loại đất':r.landType,'Vị trí':r.pos,
+    'Mức thưởng (đ/m2)':num(r.unitReward),'Thành tiền (đ)':rewardAmount(r),'Ghi chú':r.note }));
+  downloadSheet(rows, 'HT thuong', '3. HT thuong');
+}
+function exportCropsExcel(){
+  const rows = state.crops.filter(r=>r.name).map((r,i)=>({
+    STT:i+1,'Chủ sử dụng':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Tờ bản đồ':r.mapSheet,'Số thửa':r.plot,
+    'DT/Số lượng':num(r.areaTaken),'Loại đất':r.landType,'Loại cây':r.cropName,'Đơn giá (đ)':cropPriceByName(r.cropName),
+    'Thành tiền (đ)':cropAmount(r),'Ghi chú':r.note }));
+  downloadSheet(rows, 'Hoa mau', '4. Hoa mau');
+}
+function exportVktExcel(){
+  const rows = state.vkt.filter(r=>r.name).map((r,i)=>({
+    STT:i+1,'Chủ sở hữu':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Tên công trình':r.workName,
+    'Đơn vị tính':r.unit,'Khối lượng':num(r.qty),'Đơn giá (đ)':num(r.price),'Hệ số':(r.heso===''||r.heso===undefined?1:num(r.heso)),
+    'Thành tiền (đ)':vktAmount(r),'Ghi chú':r.note }));
+  downloadSheet(rows, 'Bieu VKT', '5. Bieu VKT');
+}
+function exportOtherSupportExcel(category){
+  const list = otherSupportRows(category);
+  let rows;
+  if(category==='life'){
+    rows = list.map((r,i)=>({STT:i+1,'Họ tên':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Thu hồi đất':r.landPct,
+      'Giá gạo (đ/kg)':num(r.ricePrice),'Số kg HT':num(r.riceKg),'Số tháng':num(r.months),'Số khẩu':num(r.persons),
+      'Thành tiền (đ)':otherSupportAmount(r),'Ghi chú':r.note}));
+  } else if(category==='production'){
+    rows = list.map((r,i)=>({STT:i+1,'Họ tên':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'DT thu hồi (m2)':num(r.areaTaken),
+      'Thành tiền (đ)':otherSupportAmount(r),'Ghi chú':r.note}));
+  } else {
+    rows = list.map((r,i)=>({STT:i+1,'Họ tên':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Nội dung':r.content,'ĐVT':r.unit,
+      'Số lượng':num(r.qty),'Đơn giá (đ)':num(r.price),'Thành tiền (đ)':otherSupportAmount(r),'Ghi chú':r.note}));
+  }
+  downloadSheet(rows, OTHER_SUPPORT_LABELS[category], '6. ' + OTHER_SUPPORT_LABELS[category]);
+}
+function exportLandPriceExcel(){
+  const rows = state.landPrices.map((r,i)=>({STT:i+1,'Loại đất':r.name,'Mã đất':r.code,'Vị trí 1':num(r.p1),'Vị trí 2':num(r.p2),'Vị trí 3':num(r.p3),'Vị trí 4':num(r.p4)}));
+  downloadSheet(rows, 'Bang gia dat', '7. Bang gia dat');
+}
+function exportCropPriceExcel(){
+  const rows = state.cropPrices.filter(r=>r.name).map((r,i)=>({STT:i+1,'Tên cây cối':r.name,'Đơn vị tính':r.unit,'Đơn giá (đ)':num(r.price)}));
+  downloadSheet(rows, 'Bang gia hoa mau', '8. Bang gia hoa mau');
+}
+function exportStaffExcel(){
+  const rows = state.staffCost.map(r=>r.header
+    ? ({'Mục':r.section,'Nội dung chi':r.desc,'Đơn vị tính':'','Mức chi':'','Số ngày công':'','Thành tiền':''})
+    : ({'Mục':r.code,'Nội dung chi':r.desc,'Đơn vị tính':r.unit,'Mức chi (đ)':num(r.rate),'Số ngày công':num(r.days),'Thành tiền (đ)':staffAmount(r)}));
+  downloadSheet(rows, 'Cham cong cong viec', '9. Cham cong cong viec');
+}
+function exportMapSurveyExcel(){
+  const { amt, sp, pc, cong, tang, tong } = computeMapSurveyAmounts();
+  const rows = state.mapSurvey.map((r,i)=>({
+    'TT':r.code, 'Nội dung công việc':(r.level?'  '.repeat(r.level):'')+r.name, 'ĐVT':r.unit,
+    'Khối lượng':r.leaf?num(r.qty):'', 'Khó khăn':r.leaf?r.difficulty:'',
+    'Đơn giá sản phẩm':sp[i], 'PC khu vực':pc[i],
+    'Cộng đơn giá SP':cong[i], 'Lương cơ sở từ':tang[i],
+    'Tổng cộng đơn giá':tong[i], 'Thành tiền (đ)':amt[i], 'Ghi chú':r.note }));
+  rows.push({'TT':'B','Nội dung công việc':'CỘNG (I+II)','Thành tiền (đ)':mapSurveyTotal()});
+  rows.push({'TT':'C','Nội dung công việc':`Thuế VAT (${num(state.mapSurveyVat)}%)`,'Thành tiền (đ)':mapSurveyVatAmount()});
+  rows.push({'TT':'','Nội dung công việc':'TỔNG CỘNG = B + C','Thành tiền (đ)':mapSurveyGrandTotal()});
+  downloadSheet(rows, 'Do ve ban do', '10. Do ve ban do');
+}
+function exportMarkersExcel(){
+  const rows = state.landMarkers.map((r,i)=>({STT:i+1,'Nội dung':r.name,'Số mốc':num(r.qty),'Đơn giá (đ/mốc)':num(r.price),'Thành tiền (đ)':markerAmount(r),'Ghi chú':r.note}));
+  downloadSheet(rows, 'Cam moc GPMB', '10b. Cam moc GPMB');
+}
 function exportExcel(){
   const wb = XLSX.utils.book_new();
   const landRows = state.land.filter(r=>r.name).map((r,i)=>({
@@ -1395,16 +1523,19 @@ function exportExcel(){
   XLSX.utils.book_append_sheet(wb, sheetWithTitle(cropRows), 'Hoa mau');
   const vktRows = state.vkt.filter(r=>r.name).map((r,i)=>({
     STT:i+1,'Chủ sở hữu':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Tên công trình':r.workName,
-    'Đơn vị tính':r.unit,'Khối lượng':num(r.qty),'Đơn giá (đ)':num(r.price),'Thành tiền (đ)':vktAmount(r),'Ghi chú':r.note }));
+    'Đơn vị tính':r.unit,'Khối lượng':num(r.qty),'Đơn giá (đ)':num(r.price),'Hệ số':(r.heso===''||r.heso===undefined?1:num(r.heso)),
+    'Thành tiền (đ)':vktAmount(r),'Ghi chú':r.note }));
   XLSX.utils.book_append_sheet(wb, sheetWithTitle(vktRows), 'Bieu VKT');
-  { const { amt, calc } = computeMapSurveyAmounts();
+  const markerRows = state.landMarkers.map((r,i)=>({STT:i+1,'Nội dung':r.name,'Số mốc':num(r.qty),'Đơn giá (đ/mốc)':num(r.price),'Thành tiền (đ)':markerAmount(r),'Ghi chú':r.note}));
+  XLSX.utils.book_append_sheet(wb, sheetWithTitle(markerRows), 'Cam moc GPMB');
+  { const { amt, sp, pc, cong, tang, tong } = computeMapSurveyAmounts();
     const msRows = state.mapSurvey.map((r,i)=>({
       'TT':r.code, 'Nội dung công việc':(r.level?'  '.repeat(r.level):'')+r.name, 'ĐVT':r.unit,
       'Khối lượng':r.leaf?num(r.qty):'', 'Khó khăn':r.leaf?r.difficulty:'',
-      'Đơn giá sản phẩm':r.leaf?num(r.unitPrice):'', 'PC khu vực':r.leaf?num(r.zoneAllow):'',
-      'Cộng đơn giá SP':r.leaf?calc[i].cong:'', 'Chi phí tăng thêm':r.leaf?num(r.wageIncrease):'',
-      'Tổng cộng đơn giá':r.leaf?calc[i].tong:'', 'Thành tiền (đ)':amt[i], 'Ghi chú':r.note }));
-    msRows.push({'TT':'B','Nội dung công việc':'TỔNG CỘNG (I+II)','Thành tiền (đ)':mapSurveyTotal()});
+      'Đơn giá sản phẩm':sp[i], 'PC khu vực':pc[i],
+      'Cộng đơn giá SP':cong[i], 'Lương cơ sở từ':tang[i],
+      'Tổng cộng đơn giá':tong[i], 'Thành tiền (đ)':amt[i], 'Ghi chú':r.note }));
+    msRows.push({'TT':'B','Nội dung công việc':'CỘNG (I+II)','Thành tiền (đ)':mapSurveyTotal()});
     msRows.push({'TT':'C','Nội dung công việc':`Thuế VAT (${num(state.mapSurveyVat)}%)`,'Thành tiền (đ)':mapSurveyVatAmount()});
     msRows.push({'TT':'','Nội dung công việc':'TỔNG CỘNG = B + C','Thành tiền (đ)':mapSurveyGrandTotal()});
     XLSX.utils.book_append_sheet(wb, sheetWithTitle(msRows), 'Do ve ban do');
@@ -1433,11 +1564,11 @@ function exportExcel(){
     {'Nội dung':'Bồi thường hoa màu', 'Giá trị':totalCrop},
     {'Nội dung':'Bồi thường vật kiến trúc', 'Giá trị':totalVkt},
     {'Nội dung':'Chi phí tổ chức thực hiện', 'Giá trị':totalStaff},
-    {'Nội dung':'Chi phí đo vẽ, chỉnh lý bản đồ (đã gồm VAT)', 'Giá trị':mapSurveyGrandTotal()},
+    {'Nội dung':'Chi phí đo vẽ, chỉnh lý bản đồ (đã gồm VAT + cắm mốc GPMB)', 'Giá trị':mapSurveyGrandTotal()},
     {'Nội dung':'TỔNG CỘNG', 'Giá trị':totalLand+totalJob+totalReward+totalCrop+totalVkt+totalStaff+mapSurveyGrandTotal()},
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Tong hop');
-  XLSX.writeFile(wb, 'GPMB-tinh-toan.xlsx');
+  XLSX.writeFile(wb, `${projectPrefix()} - Tong hop tat ca bieu.xlsx`);
 }
 function exportHouseholdExcel(){
   const wb = XLSX.utils.book_new();
@@ -1481,14 +1612,14 @@ function exportHouseholdExcel(){
   ];
   ws['!cols'] = [{wch:5},{wch:24},{wch:9},{wch:15},{wch:12},{wch:15},{wch:15},{wch:15},{wch:15},{wch:12},{wch:10},{wch:15},{wch:18}];
   XLSX.utils.book_append_sheet(wb, ws, 'Bieu tong theo ho');
-  XLSX.writeFile(wb, 'GPMB-bieu-tong-theo-ho.xlsx');
+  XLSX.writeFile(wb, `${projectPrefix()} - 11. Bieu tong theo ho.xlsx`);
 }
 function export3BExcel(){
   const wb = XLSX.utils.book_new();
   const data = build3BRows();
   const sheet = data.map(r=>({'STT':r.stt,'Nội dung':r.label,'Đơn vị tính':r.unit||'','Khối lượng':r.qty!==undefined?r.qty:'','Đơn giá':r.price!==undefined?r.price:'','Thành tiền (đ)':r.amount!==undefined?r.amount:''}));
   XLSX.utils.book_append_sheet(wb, sheetWithTitle(sheet), 'Bieu 3B');
-  XLSX.writeFile(wb, 'GPMB-Bieu-3B.xlsx');
+  XLSX.writeFile(wb, `${projectPrefix()} - 12. Bieu 3B.xlsx`);
 }
 
 /* ===================== WORD (.doc) EXPORT ===================== */
