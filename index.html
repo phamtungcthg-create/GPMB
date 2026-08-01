@@ -18,11 +18,11 @@
   body{margin:0;background:var(--paper);color:var(--ink);font-family:'Be Vietnam Pro',sans-serif;}
   .nums{font-family:'Roboto Mono',monospace;font-variant-numeric:tabular-nums;}
 
+  html,body{margin:0;padding:0;}
   header.app-head{
     background:linear-gradient(180deg,var(--navy-deep) 0%,var(--navy) 100%);
     color:#f2ecd9;padding:20px 24px 16px;border-bottom:3px solid var(--gold);
-    position:sticky;top:0;z-index:20;
-  }
+    position:sticky;top:0;z-index:20;margin:0;display:block;}
   .head-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;}
   .brand{display:flex;align-items:center;gap:12px;}
   .brand .seal{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold-light);
@@ -47,9 +47,9 @@
     color:#f6f4ee;padding:7px 10px;border-radius:5px;font-family:inherit;font-size:13px;}
   .proj-field input::placeholder{color:#8ea0b5;}
 
-  .layout{display:flex;align-items:flex-start;max-width:1700px;margin:0 auto;}
+  .layout{display:flex;align-items:flex-start;max-width:1700px;margin:0 auto;padding:0;}
   nav.jumpnav{display:flex;flex-direction:column;gap:2px;background:var(--navy-deep);padding:14px 10px;
-    border-right:1px solid #0a1c30;position:sticky;top:96px;z-index:19;width:216px;flex:none;
+    border-right:1px solid #0a1c30;position:sticky;top:96px;z-index:19;width:216px;flex:none;margin:0;
     max-height:calc(100vh - 96px);overflow-y:auto;}
   nav.jumpnav button{background:transparent;color:#a9b8c9;padding:9px 12px;font-family:inherit;border:none;
     border-left:3px solid transparent;border-radius:5px;
@@ -90,19 +90,36 @@
   .card .cardhead{padding:10px 14px;background:#eef1f5;font-weight:700;color:var(--navy);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
   .card .cardbody{padding:14px;}
   .table-wrap{overflow-x:auto;}
-  table{border-collapse:collapse;width:100%;font-size:12.5px;}
-  thead th{background:#eef1f5;color:var(--navy);text-align:left;padding:8px 8px;font-weight:700;
-    border-bottom:2px solid var(--line);white-space:nowrap;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;}
-  tbody td{padding:5px 6px;border-bottom:1px solid #eee;vertical-align:middle;}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;table-layout:auto;
+    border:2px solid var(--navy);background:#fff;}
+  thead th{background:#e7ebf1;color:var(--navy);text-align:center;vertical-align:middle;padding:9px 8px;font-weight:700;
+    border:1px solid var(--navy);white-space:normal;font-size:11.5px;letter-spacing:.2px;height:38px;}
+  tbody td{padding:7px 8px;border:1px solid #c7cdd6;vertical-align:middle;height:38px;text-align:left;}
   tbody tr:hover{background:#fbfaf6;}
-  tbody tr.total-row td{background:#f3ede0;font-weight:700;color:var(--navy);border-top:2px solid var(--gold);}
+  /* STT / Năm sinh / Số CCCD — center; tiền — right; text mặc định — left (đã set ở trên) */
+  td.ctr,th.ctr,input.cell[data-f="byear"],input.cell[data-f="cccd"]{text-align:center;}
+  input.cell[data-f="byear"],input.cell[data-f="cccd"]{font-family:'Roboto Mono',monospace;}
+  tbody tr.total-row td{background:#fbf1d6;font-weight:700;color:var(--navy);border-top:1.5px solid var(--gold);}
+  tbody tr.total-row td.sign-col{font-weight:800;text-align:center;width:34px;}
+  tbody tr.grand-row td{background:#fff;font-weight:800;color:var(--navy);border-top:3px double var(--navy);font-size:13.5px;}
+  tbody tr.grand-row td.grand-amount{color:var(--red);}
   td.num,th.num{text-align:right;}
-  input.cell, select.cell, textarea.cell{width:100%;border:1px solid transparent;background:transparent;padding:5px 6px;
+  input.cell, select.cell, textarea.cell{width:100%;border:1px solid transparent;background:transparent;padding:6px 8px;
     font-family:inherit;font-size:12.5px;border-radius:4px;color:var(--ink);resize:vertical;}
   input.cell:hover, select.cell:hover, textarea.cell:hover{border-color:#dbe0e6;}
   input.cell:focus, select.cell:focus, textarea.cell:focus{border-color:var(--navy);outline:none;background:#fff;}
   input.cell.num{text-align:right;font-family:'Roboto Mono',monospace;}
   input.cell[readonly]{color:#7a8a9a;background:#f7f7f4;}
+  @media print{
+    @page{size:A4 landscape;margin:10mm;}
+    header.app-head, nav.jumpnav, .toolbar, .head-actions, .btn, .btn2, .rowbtn{display:none !important;}
+    .layout{display:block;}
+    main{padding:0;}
+    .card{box-shadow:none;border-color:#000;break-inside:avoid;}
+    table{font-size:10.5px;}
+    thead{display:table-header-group;}
+    tr{break-inside:avoid;}
+  }
   .rowbtn{width:22px;height:22px;border-radius:50%;border:1px solid #e0c4c4;background:#fff;color:var(--red);
     cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;}
   .rowbtn:hover{background:#fbeceb;}
@@ -545,7 +562,7 @@ function viewSummary(){
 function viewLegal(){
   const rows = state.legalBasis.map((r,i)=>`
     <tr data-table="legalBasis" data-id="${r.id}">
-      <td class="num nums" style="width:36px">${i+1}</td>
+      <td class="ctr nums" style="width:36px">${i+1}</td>
       <td><textarea class="cell" data-f="text" rows="1" style="min-height:34px">${escHtml(r.text)}</textarea></td>
       <td><button class="rowbtn" onclick="delRow('legalBasis',${r.id})">✕</button></td>
     </tr>`).join('');
@@ -575,7 +592,7 @@ function viewLand(){
     const price = unitPriceFor(r.landType, r.pos);
     const amount = landAmount(r);
     return `<tr data-table="land" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên chủ sử dụng" style="min-width:170px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
@@ -618,7 +635,7 @@ function viewJob(){
     const price = unitPriceFor(r.landType, r.pos);
     const amount = jobAmount(r);
     return `<tr data-table="jobSupport" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên" style="min-width:170px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
@@ -664,7 +681,7 @@ function viewReward(){
     const remain = num(r.area)-num(r.areaTaken);
     const amount = rewardAmount(r);
     return `<tr data-table="reward" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên" style="min-width:170px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
@@ -712,7 +729,7 @@ function viewCrops(){
     const price = cropPriceByName(r.cropName);
     const amount = cropAmount(r);
     return `<tr data-table="crops" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên" style="min-width:170px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
@@ -756,7 +773,7 @@ function viewVkt(){
   const rows = state.vkt.map((r,i)=>{
     const amount = vktAmount(r);
     return `<tr data-table="vkt" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên chủ sở hữu" style="min-width:170px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
@@ -851,7 +868,7 @@ function lifeSupportTable(){
   const list = otherSupportRows('life');
   const rows = list.map((r,i)=>`
     <tr data-table="otherSupport" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên chủ hộ" style="min-width:160px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
@@ -889,7 +906,7 @@ function productionSupportTable(){
   const list = otherSupportRows('production');
   const rows = list.map((r,i)=>`
     <tr data-table="otherSupport" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên chủ hộ" style="min-width:160px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
@@ -923,7 +940,7 @@ function graveSupportTable(){
   const list = otherSupportRows('grave');
   const rows = list.map((r,i)=>`
     <tr data-table="otherSupport" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên chủ hộ" style="min-width:160px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
@@ -968,7 +985,7 @@ function viewOtherSupport(){
 function viewLandPrice(){
   const rows = state.landPrices.map((r,i)=>`
     <tr data-table="landPrices" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Tên loại đất"></td>
       <td><input class="cell" data-f="code" value="${esc(r.code)}" style="width:80px;font-weight:700"></td>
       <td><input class="cell num" data-f="p1" value="${r.p1}" style="width:100px"></td>
@@ -993,7 +1010,7 @@ function viewLandPrice(){
 function viewCropPrice(){
   const rows = state.cropPrices.map((r,i)=>`
     <tr data-table="cropPrices" data-id="${r.id}">
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Tên cây cối"></td>
       <td><input class="cell" data-f="unit" value="${esc(r.unit)}" style="width:110px" placeholder="cây / m² / khóm"></td>
       <td><input class="cell num" data-f="price" value="${r.price}" style="width:120px"></td>
@@ -1052,10 +1069,10 @@ function viewHousehold(){
   const C = totalMapSurvey;
   const rows = owners.map((o,i)=>`
     <tr>
-      <td class="num nums">${i+1}</td>
+      <td class="ctr nums">${i+1}</td>
       <td>${escHtml(o.name)}</td>
-      <td class="num nums">${escHtml(o.byear)}</td>
-      <td>${escHtml(o.cccd)}</td>
+      <td class="ctr nums">${escHtml(o.byear)}</td>
+      <td class="ctr">${escHtml(o.cccd)}</td>
       <td class="num nums">${fmtOrDash(o.totalLand)}</td>
       <td class="num nums">${fmtOrDash(o.totalJob)}</td>
       <td class="num nums">${fmtOrDash(o.totalLife)}</td>
@@ -1106,10 +1123,10 @@ function viewHousehold(){
         <td class="num">(8)</td><td class="num">(9)</td><td class="num">(10)</td><td class="num">(11)</td><td class="num">(12=5+..+11)</td><td>(13)</td>
       </tr>
       ${rows}
-      <tr class="total-row"><td colspan="4" style="font-style:italic;">A</td><td colspan="7">Kinh phí người sử dụng đất</td><td class="num nums">${fmt(A)}</td><td style="font-size:11px;color:var(--ink-soft);">= Tổng</td></tr>
-      <tr class="total-row"><td colspan="4" style="font-style:italic;">B</td><td colspan="7">Kinh phí tổ chức thực hiện BTGPMB</td><td class="num nums">${fmt(B)}</td><td style="font-size:11px;color:var(--ink-soft);">= biểu chấm công công việc</td></tr>
-      <tr class="total-row"><td colspan="4" style="font-style:italic;">C</td><td colspan="7">Kinh phí công tác đo vẽ bản đồ địa chính</td><td class="num nums">${fmt(C)}</td><td style="font-size:11px;color:var(--ink-soft);">= table đo vẽ bản đồ</td></tr>
-      <tr class="total-row"><td colspan="4"></td><td colspan="7" style="font-weight:800;">TỔNG KINH PHÍ (A+B+C)</td><td class="num nums" style="font-weight:800;color:var(--red)">${fmt(A+B+C)}</td><td style="font-size:11px;color:var(--ink-soft);">=A+B+C</td></tr>
+      <tr class="total-row"><td class="sign-col">A</td><td colspan="10">Kinh phí người sử dụng đất</td><td class="num nums">${fmt(A)}</td><td style="font-size:11px;color:var(--ink-soft);">= Tổng</td></tr>
+      <tr class="total-row"><td class="sign-col">B</td><td colspan="10">Kinh phí tổ chức thực hiện BTGPMB</td><td class="num nums">${fmt(B)}</td><td style="font-size:11px;color:var(--ink-soft);">= biểu chấm công công việc</td></tr>
+      <tr class="total-row"><td class="sign-col">C</td><td colspan="10">Kinh phí công tác đo vẽ bản đồ địa chính</td><td class="num nums">${fmt(C)}</td><td style="font-size:11px;color:var(--ink-soft);">= table đo vẽ bản đồ</td></tr>
+      <tr class="grand-row"><td class="sign-col"></td><td colspan="10">TỔNG KINH PHÍ (A+B+C)</td><td class="num nums grand-amount">${fmt(A+B+C)}</td><td style="font-size:11px;color:var(--ink-soft);">=A+B+C</td></tr>
     </tbody>
   </table></div></div>
   <p class="note">Cột "Về đất" lấy từ Biểu đất; "HT chuyển đổi nghề TKVL" từ biểu Hỗ trợ chuyển đổi nghề; "HT ổn định đời sống/sản xuất" và "Mồ mả" từ biểu HT đời sống/SX/mồ mả; "Cây trồng vật nuôi" từ biểu Hoa màu; "Vật kiến trúc" từ Biểu VKT. Việc gộp dữ liệu theo hộ dựa trên cặp "Họ tên + Số CCCD" giống hệt nhau ở các biểu — vui lòng nhập đầy đủ, chính xác Số CCCD để tránh gộp nhầm hai người trùng tên.</p>
@@ -1627,9 +1644,12 @@ function wordExport(title, bodyHtml, filename){
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
   <head><meta charset="utf-8"><title>${escHtml(title)}</title>
   <style>
+    @page Section1{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1.5cm;}
+    div.Section1{page:Section1;}
     body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.35;}
-    table{border-collapse:collapse;width:100%;margin:8px 0;}
-    td,th{border:1px solid #000;padding:4px 6px;font-size:12pt;}
+    table{border-collapse:collapse;width:100%;margin:8px 0;border:2px solid #000;}
+    td,th{border:1px solid #000;padding:6px 8px;font-size:12pt;vertical-align:middle;}
+    th{text-align:center;background:#eef1f5;}
     h1{text-align:center;font-size:15pt;}
     h2{text-align:center;font-size:14pt;}
     .center{text-align:center;} .right{text-align:right;}
@@ -1637,7 +1657,7 @@ function wordExport(title, bodyHtml, filename){
     .bold{font-weight:bold;}
     .italic{font-style:italic;}
     .small{font-size:11pt;}
-  </style></head><body>${bodyHtml}</body></html>`;
+  </style></head><body><div class="Section1">${bodyHtml}</div></body></html>`;
   const blob = new Blob(['\ufeff', html], {type:'application/msword'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
 }
@@ -1832,7 +1852,7 @@ function export3BWord(){
 /* --- 10.5 Thông báo thu hồi đất --- */
 function exportNoticeWord(){
   const owners = buildOwners().filter(o=>o.land.length);
-  const rows = owners.map((o,i)=>`<tr><td class="right">${i+1}</td><td>${escHtml(o.name)}</td><td>${escHtml(o.byear)}</td><td>${escHtml(o.cccd)}</td><td class="right">${fmt(sumBy(o.land,r=>num(r.areaTaken)))}</td></tr>`).join('');
+  const rows = owners.map((o,i)=>`<tr><td class="center">${i+1}</td><td>${escHtml(o.name)}</td><td class="center">${escHtml(o.byear)}</td><td class="center">${escHtml(o.cccd)}</td><td class="right">${fmt(sumBy(o.land,r=>num(r.areaTaken)))}</td></tr>`).join('');
   const totalArea = sumBy(state.land, r=>num(r.areaTaken));
   const body = `
     ${headerBlock(state.docInfo.noticeNo)}
@@ -1856,7 +1876,7 @@ function exportDecisionWord(){
   const owners = buildOwners();
   const totalArea = sumBy(state.land, r=>num(r.areaTaken));
   const grand = sumBy(owners, o=>o.grandTotal);
-  const rows = owners.map((o,i)=>`<tr><td class="right">${i+1}</td><td>${escHtml(o.name)}</td><td>${escHtml(o.byear)}</td><td>${escHtml(o.cccd)}</td><td class="right">${fmt(sumBy(o.land,r=>num(r.areaTaken)))}</td><td class="right">${fmt(o.grandTotal)}</td></tr>`).join('');
+  const rows = owners.map((o,i)=>`<tr><td class="center">${i+1}</td><td>${escHtml(o.name)}</td><td class="center">${escHtml(o.byear)}</td><td class="center">${escHtml(o.cccd)}</td><td class="right">${fmt(sumBy(o.land,r=>num(r.areaTaken)))}</td><td class="right">${fmt(o.grandTotal)}</td></tr>`).join('');
   const body = `
     ${headerBlock(state.docInfo.decisionNo)}
     <h1>QUYẾT ĐỊNH</h1>
@@ -1878,7 +1898,7 @@ function exportDecisionWord(){
 function exportHouseholdWord(){
   const owners = buildOwners();
   const d = state.docInfo;
-  const rows = owners.map((o,i)=>`<tr><td class="right">${i+1}</td><td>${escHtml(o.name)}</td><td>${escHtml(o.byear)}</td><td>${escHtml(o.cccd)}</td><td class="right">${fmtOrDash(o.totalLand)}</td><td class="right">${fmtOrDash(o.totalJob)}</td><td class="right">${fmtOrDash(o.totalLife)}</td><td class="right">${fmtOrDash(o.totalProduction)}</td><td class="right">${fmtOrDash(o.totalCrop)}</td><td class="right">${fmtOrDash(o.totalVkt)}</td><td class="right">${fmtOrDash(o.totalGrave)}</td><td class="right bold">${fmt(o.mainTotal)}</td><td></td></tr>`).join('');
+  const rows = owners.map((o,i)=>`<tr><td class="center">${i+1}</td><td>${escHtml(o.name)}</td><td class="center">${escHtml(o.byear)}</td><td class="center">${escHtml(o.cccd)}</td><td class="right">${fmtOrDash(o.totalLand)}</td><td class="right">${fmtOrDash(o.totalJob)}</td><td class="right">${fmtOrDash(o.totalLife)}</td><td class="right">${fmtOrDash(o.totalProduction)}</td><td class="right">${fmtOrDash(o.totalCrop)}</td><td class="right">${fmtOrDash(o.totalVkt)}</td><td class="right">${fmtOrDash(o.totalGrave)}</td><td class="right bold">${fmt(o.mainTotal)}</td><td></td></tr>`).join('');
   const A = sumBy(owners, o=>o.mainTotal);
   const B = sumBy(state.staffCost, staffAmount);
   const C = mapSurveyGrandTotal();
@@ -1893,10 +1913,10 @@ function exportHouseholdWord(){
     <p class="right small">ĐVT: vnđ</p>
     <table><thead><tr><th>STT</th><th>Tên chủ sử dụng</th><th>Năm sinh</th><th>Số căn cước</th><th>Về đất</th><th>HT chuyển đổi nghề TKVL</th><th>HT ổn định đời sống</th><th>Hỗ trợ ổn định sản xuất</th><th>Cây trồng vật nuôi</th><th>Vật kiến trúc</th><th>Mồ mả</th><th>Tổng</th><th>Ghi chú</th></tr></thead>
     <tbody>${rows}
-    <tr><td colspan="4" class="italic">A</td><td colspan="7">Kinh phí người sử dụng đất</td><td class="right bold">${fmt(A)}</td><td class="small">= Tổng</td></tr>
-    <tr><td colspan="4" class="italic">B</td><td colspan="7">Kinh phí tổ chức thực hiện BTGPMB</td><td class="right bold">${fmt(B)}</td><td class="small">= biểu chấm công công việc</td></tr>
-    <tr><td colspan="4" class="italic">C</td><td colspan="7">Kinh phí công tác đo vẽ bản đồ địa chính</td><td class="right bold">${fmt(C)}</td><td class="small">= table đo vẽ bản đồ</td></tr>
-    <tr class="bold"><td colspan="4"></td><td colspan="7">TỔNG KINH PHÍ (A+B+C)</td><td class="right">${fmt(A+B+C)}</td><td class="small">=A+B+C</td></tr>
+    <tr><td class="center bold">A</td><td colspan="10">Kinh phí người sử dụng đất</td><td class="right bold">${fmt(A)}</td><td class="small">= Tổng</td></tr>
+    <tr><td class="center bold">B</td><td colspan="10">Kinh phí tổ chức thực hiện BTGPMB</td><td class="right bold">${fmt(B)}</td><td class="small">= biểu chấm công công việc</td></tr>
+    <tr><td class="center bold">C</td><td colspan="10">Kinh phí công tác đo vẽ bản đồ địa chính</td><td class="right bold">${fmt(C)}</td><td class="small">= table đo vẽ bản đồ</td></tr>
+    <tr class="bold"><td class="center"></td><td colspan="10">TỔNG KINH PHÍ (A+B+C)</td><td class="right">${fmt(A+B+C)}</td><td class="small">=A+B+C</td></tr>
     </tbody></table>
     ${signBlock()}
   `;
