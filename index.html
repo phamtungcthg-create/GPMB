@@ -164,8 +164,9 @@
     </div>
     <div class="head-actions">
       <button class="btn calc" onclick="tinhToan()">⟳ TÍNH TOÁN</button>
+      <button class="btn" onclick="newProject()">🆕 Dự án mới</button>
+      <button class="btn gold" onclick="saveProjectAs()">💾 Lưu dự án</button>
       <button class="btn" onclick="exportJSON()">⬇ Lưu dữ liệu</button>
-      <button class="btn" onclick="showJsonModal()">📋 Xem/Sao chép dữ liệu</button>
       <label class="btn" style="cursor:pointer;">⬆ Nạp dữ liệu (.json)
         <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
       </label>
@@ -187,20 +188,6 @@
   <main id="main"></main>
 </div>
 <div class="flash" id="flash">Đã tính toán lại toàn bộ số liệu</div>
-<div class="modal-mask hidden" id="jsonModal">
-  <div class="modal-box">
-    <div class="mh"><h3>📋 Dữ liệu (dự phòng khi không tải được file)</h3><button class="rowbtn" onclick="closeJsonModal()">✕</button></div>
-    <div class="mb">
-      <p class="note" style="margin-top:0;">Nếu nút "⬇ Lưu dữ liệu" không tự tải file được (do trình xem trước chặn), hãy bấm "Chọn tất cả", copy (Ctrl+C), dán vào Notepad rồi lưu file với đuôi <b>.json</b> (VD: gpmb-du-lieu.json). Dùng file này để "⬆ Nạp dữ liệu" lại sau.</p>
-      <textarea id="jsonModalText" readonly></textarea>
-    </div>
-    <div class="mf">
-      <button class="btn2 outline" onclick="selectJsonText()">Chọn tất cả</button>
-      <button class="btn2" onclick="copyJsonText()">📋 Copy vào clipboard</button>
-      <button class="btn2 outline" onclick="closeJsonModal()">Đóng</button>
-    </div>
-  </div>
-</div>
 <footer>Công cụ tính toán tham khảo — vui lòng đối chiếu với quy định hiện hành của tỉnh Tuyên Quang và văn bản pháp luật đất đai (Luật Đất đai 2024, Nghị định 151/2025/NĐ-CP và các văn bản sửa đổi) trước khi phê duyệt, ban hành chính thức. Các mẫu văn bản xuất ra (Thông báo thu hồi đất, Quyết định, Biểu 3B...) là bản tham khảo theo cấu trúc phổ biến, cần đối chiếu với mẫu hiện hành trước khi sử dụng.</footer>
 
 <script>
@@ -216,10 +203,12 @@ const TABS = [
   {id:'sec-othersupport', n:'6', label:'HT đời sống/SX/mồ mả'},
   {id:'sec-landprice', n:'7', label:'Bảng giá đất'},
   {id:'sec-cropprice', n:'8', label:'Bảng giá hoa màu'},
-  {id:'sec-staff', n:'9', label:'Chấm công công việc'},
-  {id:'sec-mapsurvey', n:'10', label:'Đo vẽ bản đồ'},
-  {id:'sec-household', n:'11', label:'Biểu tổng theo hộ'},
-  {id:'sec-export', n:'12', label:'Xuất văn bản'},
+  {id:'sec-vktprice', n:'9', label:'Bảng giá VKT'},
+  {id:'sec-staff', n:'10', label:'Chấm công công việc'},
+  {id:'sec-mapsurvey', n:'11', label:'Đo vẽ bản đồ'},
+  {id:'sec-household', n:'12', label:'Biểu tổng theo hộ'},
+  {id:'sec-export', n:'13', label:'Xuất văn bản'},
+  {id:'sec-projects', n:'14', label:'Quản lý dự án'},
 ];
 let currentTab = 'sec-tongquan';
 function showSection(id){
@@ -238,7 +227,8 @@ function renderNav(){
 let uid = 1;
 const newId = () => uid++;
 
-const state = {
+function buildDefaultState(){
+const s = {
   project: { name:'', location:'' },
   docInfo: {
     org:'ỦY BAN NHÂN DÂN XÃ .....................',
@@ -267,6 +257,7 @@ const state = {
     { id:newId(), code:'TSN', name:'', p1:50000, p2:50000, p3:50000, p4:50000 },
   ],
   cropPrices: [ { id:newId(), name:'', unit:'cây', price:0 } ],
+  vktPrices: [ { id:newId(), name:'', unit:'m2', price:0, heso:1 } ],
   land: [],
   jobSupport: [],
   reward: [],
@@ -304,14 +295,17 @@ const state = {
     { id:newId(), level:1, leaf:true,  code:'-', name:'Cấp địa hình III', unit:'Mốc', qty:0, difficulty:'', unitPrice:1623299, zoneAllow:0, wageIncrease:0, note:'' },
   ],
 };
-for(let i=0;i<3;i++){ state.land.push(blankLand()); state.jobSupport.push(blankJob()); state.reward.push(blankReward()); state.crops.push(blankCrop()); state.vkt.push(blankVkt()); }
-for(let i=0;i<2;i++){ state.otherSupport.push(blankOtherSupport('life')); state.otherSupport.push(blankOtherSupport('production')); state.otherSupport.push(blankOtherSupport('grave')); }
+for(let i=0;i<3;i++){ s.land.push(blankLand()); s.jobSupport.push(blankJob()); s.reward.push(blankReward()); s.crops.push(blankCrop()); s.vkt.push(blankVkt()); }
+for(let i=0;i<2;i++){ s.otherSupport.push(blankOtherSupport('life')); s.otherSupport.push(blankOtherSupport('production')); s.otherSupport.push(blankOtherSupport('grave')); }
+return s;
+}
+const state = buildDefaultState();
 
 function blankLand(){ return { id:newId(), name:'', byear:'', cccd:'', mapSheet:'', plot:'', area:0, areaTaken:0, landType:'HNK', pos:'1', note:'' }; }
 function blankJob(){ return { id:newId(), name:'', byear:'', cccd:'', areaTaken:0, landType:'HNK', pos:'1', rate:2, note:'' }; }
 function blankReward(){ return { id:newId(), name:'', byear:'', cccd:'', mapSheet:'', plot:'', area:0, areaTaken:0, landType:'HNK', pos:'1', unitReward:0, note:'' }; }
 function blankCrop(){ return { id:newId(), name:'', byear:'', cccd:'', mapSheet:'', plot:'', areaTaken:0, landType:'HNK', cropName:'', note:'' }; }
-function blankVkt(){ return { id:newId(), name:'', byear:'', cccd:'', workName:'', unit:'m2', qty:0, price:0, heso:1, note:'' }; }
+function blankVkt(){ return { id:newId(), name:'', byear:'', cccd:'', workName:'', qty:0, note:'' }; }
 function blankMarker(){ return { id:newId(), name:'', qty:0, price:0, note:'' }; }
 function blankMapRow(level, leaf){
   if(leaf===undefined) leaf = true;
@@ -337,11 +331,15 @@ const num = v => { const n = parseFloat(String(v).replace(/,/g,'')); return isNa
 function landPriceByCode(code){ return state.landPrices.find(p=>p.code===code); }
 function unitPriceFor(code,pos){ const p = landPriceByCode(code); if(!p) return 0; return num(p['p'+pos]) || 0; }
 function cropPriceByName(name){ const c = state.cropPrices.find(c=>c.name===name); return c ? num(c.price) : 0; }
+function vktPriceByName(name){ return state.vktPrices.find(p=>p.name===name); }
+function vktUnitFor(name){ const p = vktPriceByName(name); return p ? p.unit : ''; }
+function vktPriceFor(name){ const p = vktPriceByName(name); return p ? num(p.price) : 0; }
+function vktHesoFor(name){ const p = vktPriceByName(name); if(!p) return 1; return (p.heso===''||p.heso===undefined||p.heso===null) ? 1 : num(p.heso); }
 function landAmount(r){ return num(r.areaTaken) * unitPriceFor(r.landType, r.pos); }
 function jobAmount(r){ return num(r.areaTaken) * unitPriceFor(r.landType, r.pos) * num(r.rate); }
 function rewardAmount(r){ return num(r.areaTaken) * num(r.unitReward); }
 function cropAmount(r){ return num(r.areaTaken) * cropPriceByName(r.cropName); }
-function vktAmount(r){ return num(r.qty) * num(r.price) * (r.heso===''||r.heso===undefined||r.heso===null ? 1 : num(r.heso)); }
+function vktAmount(r){ return num(r.qty) * vktPriceFor(r.workName) * vktHesoFor(r.workName); }
 function markerAmount(r){ return num(r.qty) * num(r.price); }
 function markerTotal(){ return sumBy(state.landMarkers, markerAmount); }
 function otherSupportAmount(r){
@@ -493,10 +491,12 @@ function renderMain(){
     `<section class="bieu ${currentTab==='sec-othersupport'?'':'hidden'}" id="sec-othersupport">${viewOtherSupport()}</section>` +
     `<section class="bieu ${currentTab==='sec-landprice'?'':'hidden'}" id="sec-landprice">${viewLandPrice()}</section>` +
     `<section class="bieu ${currentTab==='sec-cropprice'?'':'hidden'}" id="sec-cropprice">${viewCropPrice()}</section>` +
+    `<section class="bieu ${currentTab==='sec-vktprice'?'':'hidden'}" id="sec-vktprice">${viewVktPrice()}</section>` +
     `<section class="bieu ${currentTab==='sec-staff'?'':'hidden'}" id="sec-staff">${viewStaff()}</section>` +
     `<section class="bieu ${currentTab==='sec-mapsurvey'?'':'hidden'}" id="sec-mapsurvey">${viewMapSurvey()}</section>` +
     `<section class="bieu ${currentTab==='sec-household'?'':'hidden'}" id="sec-household">${viewHousehold()}</section>` +
-    `<section class="bieu ${currentTab==='sec-export'?'':'hidden'}" id="sec-export">${viewExport()}</section>`;
+    `<section class="bieu ${currentTab==='sec-export'?'':'hidden'}" id="sec-export">${viewExport()}</section>` +
+    `<section class="bieu ${currentTab==='sec-projects'?'':'hidden'}" id="sec-projects">${viewProjects()}</section>`;
   document.getElementById('proj-name').value = state.project.name || '';
   document.getElementById('proj-loc').value = state.project.location || '';
   bindEvents();
@@ -769,19 +769,23 @@ function viewCrops(){
 }
 
 /* ============= BIỂU VKT (VẬT KIẾN TRÚC) ============= */
+function vktOptions(sel){ return `<option value=""></option>` + state.vktPrices.filter(c=>c.name).map(c=>`<option value="${esc(c.name)}" ${c.name===sel?'selected':''}>${esc(c.name)}</option>`).join(''); }
 function viewVkt(){
   const rows = state.vkt.map((r,i)=>{
+    const unit = vktUnitFor(r.workName);
+    const price = vktPriceFor(r.workName);
+    const heso = vktHesoFor(r.workName);
     const amount = vktAmount(r);
     return `<tr data-table="vkt" data-id="${r.id}">
       <td class="ctr nums">${i+1}</td>
       <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Họ tên chủ sở hữu" style="min-width:170px"></td>
       <td><input class="cell num" data-f="byear" value="${esc(r.byear)}" style="width:70px"></td>
       <td><input class="cell" data-f="cccd" value="${esc(r.cccd)}" style="width:110px"></td>
-      <td><input class="cell" data-f="workName" value="${esc(r.workName)}" placeholder="Tên công trình / hạng mục VKT" style="width:180px"></td>
-      <td><input class="cell" data-f="unit" value="${esc(r.unit)}" style="width:80px" placeholder="m2/md/cái"></td>
+      <td><select class="cell" data-f="workName" style="min-width:180px">${vktOptions(r.workName)}</select></td>
+      <td><input class="cell nums" value="${esc(unit)}" readonly style="width:80px"></td>
       <td><input class="cell num" data-f="qty" value="${r.qty}" style="width:80px"></td>
-      <td><input class="cell num" data-f="price" value="${r.price}" style="width:100px"></td>
-      <td><input class="cell num" data-f="heso" value="${r.heso===undefined||r.heso===''?1:r.heso}" style="width:70px" title="Hệ số điều chỉnh (VD chất lượng còn lại, hệ số khu vực...)"></td>
+      <td><input class="cell num nums" value="${fmt(price)}" readonly style="width:100px"></td>
+      <td><input class="cell num nums" value="${heso}" readonly style="width:70px" title="Hệ số điều chỉnh — lấy theo Bảng giá VKT"></td>
       <td><input class="cell num nums" value="${fmt(amount)}" readonly style="width:110px;font-weight:700;color:var(--navy)"></td>
       <td><input class="cell" data-f="note" value="${esc(r.note)}" style="width:110px"></td>
       <td><button class="rowbtn" onclick="delRow('vkt',${r.id})">✕</button></td>
@@ -790,19 +794,19 @@ function viewVkt(){
   const total = sumBy(state.vkt, vktAmount);
   return `
   <div class="panel-head"><div><h2><span class="tag">5</span>Biểu VKT (vật kiến trúc, công trình trên đất)</h2>
-    <p>Bồi thường nhà, công trình, vật kiến trúc — Thành tiền = Khối lượng × Đơn giá × Hệ số</p></div>
+    <p>Bồi thường nhà, công trình, vật kiến trúc — chọn hạng mục theo "Bảng giá VKT", Thành tiền = Khối lượng × Đơn giá × Hệ số</p></div>
     <div class="toolbar">${importBtn('vkt')}<button class="btn2 outline" onclick="addRow('vkt')">+ Thêm dòng</button><button class="btn2 gold" onclick="exportVktExcel()">📊 Xuất Excel</button></div>
   </div>
   <div class="card"><div class="table-wrap"><table>
     <thead><tr>
-      <th>STT</th><th>Chủ sở hữu</th><th>Năm sinh</th><th>Số CCCD</th><th>Tên công trình</th>
+      <th>STT</th><th>Chủ sở hữu</th><th>Năm sinh</th><th>Số CCCD</th><th>Hạng mục VKT</th>
       <th>Đơn vị tính</th><th class="num">Khối lượng</th><th class="num">Đơn giá (đ)</th><th class="num">Hệ số</th><th class="num">Thành tiền (đ)</th><th>Ghi chú</th><th></th>
     </tr></thead>
     <tbody>${rows}
       <tr class="total-row"><td colspan="9">TỔNG BỒI THƯỜNG VẬT KIẾN TRÚC</td><td class="num nums">${fmt(total)}</td><td colspan="2"></td></tr>
     </tbody>
   </table></div></div>
-  <p class="note">Hệ số dùng để điều chỉnh theo tỷ lệ chất lượng còn lại, hệ số khu vực... theo quy định hiện hành (mặc định = 1 nếu không điều chỉnh).</p>
+  <p class="note">Thêm hạng mục, đơn vị tính, đơn giá và hệ số tại biểu "Bảng giá VKT" bên dưới trước — sau đó chọn hạng mục tương ứng tại đây.</p>
   `;
 }
 
@@ -839,7 +843,7 @@ function viewMapSurvey(){
   }).join('');
   const B = mapSurveyTotal(), C = mapSurveyVatAmount(), T = mapSurveyGrandTotal();
   return `
-  <div class="panel-head"><div><h2><span class="tag">10</span>Dự toán đo đạc, lập/chỉnh lý bản đồ địa chính</h2>
+  <div class="panel-head"><div><h2><span class="tag">11</span>Dự toán đo đạc, lập/chỉnh lý bản đồ địa chính</h2>
     <p>Chi phí đo vẽ, chỉnh lý bản đồ trích đo thu hồi đất và cắm mốc GPMB — Thành tiền dòng chi tiết = Tổng cộng đơn giá × Khối lượng; các dòng mục lớn tự cộng từ các dòng con bên dưới</p></div>
     <div class="toolbar"><button class="btn2 outline" onclick="addMapSection()">+ Thêm hạng mục lớn</button><button class="btn2 gold" onclick="exportMapSurveyExcel()">📊 Xuất Excel</button></div>
   </div>
@@ -1028,6 +1032,34 @@ function viewCropPrice(){
   `;
 }
 
+/* ============= BẢNG GIÁ VKT (VẬT KIẾN TRÚC) ============= */
+function viewVktPrice(){
+  const rows = state.vktPrices.map((r,i)=>{
+    const heso = (r.heso===''||r.heso===undefined||r.heso===null) ? 1 : num(r.heso);
+    const thanhTien = num(r.price) * heso;
+    return `<tr data-table="vktPrices" data-id="${r.id}">
+      <td class="ctr nums">${i+1}</td>
+      <td><input class="cell" data-f="name" value="${esc(r.name)}" placeholder="Tên hạng mục vật kiến trúc"></td>
+      <td><input class="cell" data-f="unit" value="${esc(r.unit)}" style="width:100px" placeholder="m2/md/cái"></td>
+      <td><input class="cell num" data-f="price" value="${r.price}" style="width:120px"></td>
+      <td><input class="cell num" data-f="heso" value="${heso}" style="width:80px" title="Hệ số điều chỉnh (VD chất lượng còn lại, hệ số khu vực...)"></td>
+      <td><input class="cell num nums" value="${fmt(thanhTien)}" readonly style="width:130px;font-weight:700;color:var(--navy)"></td>
+      <td><button class="rowbtn" onclick="delRow('vktPrices',${r.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+  return `
+  <div class="panel-head"><div><h2><span class="tag">9</span>Bảng giá VKT (vật kiến trúc)</h2>
+    <p>Đơn giá theo hạng mục vật kiến trúc, công trình trên đất — Thành tiền (đơn giá sau hệ số) = Đơn giá × Hệ số, dùng để tính biểu "Biểu VKT"</p></div>
+    <div class="toolbar">${importBtn('vktPrices')}<button class="btn2 outline" onclick="addRow('vktPrices')">+ Thêm hạng mục</button><button class="btn2 gold" onclick="exportVktPriceExcel()">📊 Xuất Excel</button></div>
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>STT</th><th>Hạng mục</th><th>Đơn vị tính</th><th class="num">Đơn giá (đ)</th><th class="num">Hệ số</th><th class="num">Thành tiền (đ)</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div></div>
+  <p class="note">Hệ số dùng để điều chỉnh theo tỷ lệ chất lượng còn lại, hệ số khu vực... theo quy định hiện hành (mặc định = 1 nếu không điều chỉnh).</p>
+  `;
+}
+
 /* ============= CHẤM CÔNG CÔNG VIỆC ============= */
 function viewStaff(){
   const rows = state.staffCost.map(r=>{
@@ -1044,7 +1076,7 @@ function viewStaff(){
   }).join('');
   const total = sumBy(state.staffCost, staffAmount);
   return `
-  <div class="panel-head"><div><h2><span class="tag">9</span>Chấm công công việc</h2>
+  <div class="panel-head"><div><h2><span class="tag">10</span>Chấm công công việc</h2>
     <p>Chi phí tổ chức thực hiện bồi thường, hỗ trợ, tái định cư và cưỡng chế thu hồi đất (QĐ 05/QĐ-UBND, 17/01/2026, tỉnh Tuyên Quang)</p></div>
     <div class="toolbar"><button class="btn2 outline" onclick="addStaffRow()">+ Thêm khoản chi</button><button class="btn2 gold" onclick="exportStaffExcel()">📊 Xuất Excel</button></div>
   </div>
@@ -1085,7 +1117,7 @@ function viewHousehold(){
     </tr>`).join('');
   const d = state.docInfo;
   return `
-  <div class="panel-head"><div><h2><span class="tag">11</span>Biểu tổng theo hộ</h2>
+  <div class="panel-head"><div><h2><span class="tag">12</span>Biểu tổng theo hộ</h2>
     <p>Biểu tổng hợp kinh phí bồi thường, hỗ trợ, tái định cư theo từng chủ sử dụng — mỗi người/hộ 1 dòng, số liệu gộp tự động theo Họ tên + Số CCCD</p></div>
     <div class="toolbar"><button class="btn2 gold" onclick="exportHouseholdExcel()">📊 Xuất Excel</button><button class="btn2 outline" onclick="exportHouseholdWord()">📄 Xuất Word</button></div>
   </div>
@@ -1139,7 +1171,7 @@ function ownerSelectOptions(){
 }
 function viewExport(){
   return `
-  <div class="panel-head"><div><h2><span class="tag">12</span>Xuất văn bản</h2>
+  <div class="panel-head"><div><h2><span class="tag">13</span>Xuất văn bản</h2>
     <p>Xuất các biểu, phiếu và văn bản hành chính liên quan sang định dạng Word (.doc) / Excel để in ấn, trình ký</p></div>
   </div>
 
@@ -1224,7 +1256,8 @@ function addRow(table){
   const makers = { land:blankLand, jobSupport:blankJob, reward:blankReward, crops:blankCrop, vkt:blankVkt, landMarkers:blankMarker,
     legalBasis:()=>({id:newId(),text:''}),
     landPrices:()=>({id:newId(),code:'',name:'',p1:0,p2:0,p3:0,p4:0}),
-    cropPrices:()=>({id:newId(),name:'',unit:'',price:0}) };
+    cropPrices:()=>({id:newId(),name:'',unit:'',price:0}),
+    vktPrices:()=>({id:newId(),name:'',unit:'',price:0,heso:1}) };
   state[table].push(makers[table]());
   tinhToan();
 }
@@ -1297,7 +1330,14 @@ function updateRowComputed(table, tr, row){
     tds[10].querySelector('input').value = fmt(cropAmount(row));
   }
   if(table==='vkt'){
+    tds[5].querySelector('input').value = vktUnitFor(row.workName);
+    tds[7].querySelector('input').value = fmt(vktPriceFor(row.workName));
+    tds[8].querySelector('input').value = vktHesoFor(row.workName);
     tds[9].querySelector('input').value = fmt(vktAmount(row));
+  }
+  if(table==='vktPrices'){
+    const heso = (row.heso===''||row.heso===undefined||row.heso===null) ? 1 : num(row.heso);
+    tds[5].querySelector('input').value = fmt(num(row.price)*heso);
   }
   if(table==='landMarkers'){
     tds[3].querySelector('input').value = fmt(markerAmount(row));
@@ -1317,10 +1357,11 @@ const IMPORT_MAPS = {
   jobSupport:{name:['chủ sử dụng','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], areaTaken:['dt thu hồi','thu hồi'], landType:['loại đất','mã đất'], pos:['vị trí'], rate:['mức hỗ trợ','hệ số'], note:['ghi chú']},
   reward:    {name:['chủ sử dụng','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], mapSheet:['tờ bản đồ'], plot:['số thửa','thửa'], area:['diện tích (m2)','diện tích'], areaTaken:['dt thu hồi','thu hồi'], landType:['loại đất','mã đất'], pos:['vị trí'], unitReward:['mức thưởng'], note:['ghi chú']},
   crops:     {name:['chủ sử dụng','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], mapSheet:['tờ bản đồ'], plot:['số thửa','thửa'], areaTaken:['dt / số lượng','số lượng','diện tích'], landType:['loại đất'], cropName:['loại cây','tên cây'], note:['ghi chú']},
-  vkt:       {name:['chủ sở hữu','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], workName:['tên công trình','công trình','hạng mục'], unit:['đơn vị tính','đơn vị'], qty:['khối lượng','số lượng'], price:['đơn giá'], heso:['hệ số','he so'], note:['ghi chú']},
+  vkt:       {name:['chủ sở hữu','họ tên','tên'], byear:['năm sinh'], cccd:['cccd','căn cước'], workName:['tên công trình','công trình','hạng mục'], qty:['khối lượng','số lượng'], note:['ghi chú']},
   landMarkers:{name:['nội dung','tên'], qty:['số mốc','số lượng'], price:['đơn giá'], note:['ghi chú']},
   landPrices:{name:['loại đất','tên'], code:['mã đất','mã'], p1:['vị trí 1'], p2:['vị trí 2'], p3:['vị trí 3'], p4:['vị trí 4']},
   cropPrices:{name:['tên cây','tên'], unit:['đơn vị tính','đơn vị'], price:['đơn giá']},
+  vktPrices: {name:['hạng mục','tên công trình','tên'], unit:['đơn vị tính','đơn vị'], price:['đơn giá'], heso:['hệ số','he so']},
 };
 function normHeader(h){ return String(h||'').toLowerCase().trim(); }
 function findColIndex(headers, candidates){
@@ -1345,7 +1386,8 @@ function importExcelToTable(table, evt){
       Object.keys(map).forEach(field=>{ colIdx[field] = findColIndex(headers, map[field]); });
       const makers = { land:blankLand, jobSupport:blankJob, reward:blankReward, crops:blankCrop, vkt:blankVkt, landMarkers:blankMarker,
         landPrices:()=>({id:newId(),code:'',name:'',p1:0,p2:0,p3:0,p4:0}),
-        cropPrices:()=>({id:newId(),name:'',unit:'',price:0}) };
+        cropPrices:()=>({id:newId(),name:'',unit:'',price:0}),
+        vktPrices:()=>({id:newId(),name:'',unit:'',price:0,heso:1}) };
       let added = 0;
       for(let r=1;r<rows.length;r++){
         const raw = rows[r];
@@ -1375,40 +1417,268 @@ function exportJSON(){
     const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'gpmb-du-lieu.json';
+    a.href = url; a.download = (projectPrefix()||'gpmb-du-lieu') + '.json';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(()=>URL.revokeObjectURL(url), 4000);
   }catch(err){
-    alert('Trình duyệt/khung xem trước đang chặn tải file tự động. Sẽ mở bảng dữ liệu để bạn sao chép thủ công.');
-  }
-  // Luôn chuẩn bị sẵn dữ liệu dự phòng — phòng trường hợp file không thực sự được tải xuống dù không báo lỗi
-  showJsonModal();
-}
-function showJsonModal(){
-  document.getElementById('jsonModalText').value = JSON.stringify(state, null, 2);
-  document.getElementById('jsonModal').classList.remove('hidden');
-}
-function closeJsonModal(){ document.getElementById('jsonModal').classList.add('hidden'); }
-function selectJsonText(){ const t = document.getElementById('jsonModalText'); t.focus(); t.select(); }
-function copyJsonText(){
-  const t = document.getElementById('jsonModalText'); t.focus(); t.select();
-  try{
-    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t.value); }
-    else { document.execCommand('copy'); }
-    alert('Đã copy dữ liệu vào clipboard. Dán vào Notepad và lưu với đuôi .json.');
-  }catch(err){
-    try{ document.execCommand('copy'); alert('Đã copy dữ liệu vào clipboard.'); }
-    catch(err2){ alert('Không tự copy được — vui lòng bấm "Chọn tất cả" rồi tự nhấn Ctrl+C.'); }
+    alert('Trình duyệt/khung xem trước đang chặn tải file tự động. Vui lòng thử lại hoặc kiểm tra cài đặt trình duyệt/trình chặn tải xuống.');
   }
 }
 function importJSON(evt){
   const file = evt.target.files[0]; if(!file) return;
   const reader = new FileReader();
   reader.onload = e=>{
-    try{ const data = JSON.parse(e.target.result); Object.assign(state, data); tinhToan(); }
+    try{
+      const data = JSON.parse(e.target.result);
+      Object.keys(state).forEach(k=>delete state[k]);
+      Object.assign(state, data);
+      currentTab = 'sec-tongquan';
+      tinhToan();
+    }
     catch(err){ alert('File JSON không hợp lệ.'); }
   };
   reader.readAsText(file);
+  evt.target.value = '';
+}
+
+/* ===================== DỰ ÁN MỚI / LƯU - MỞ DỰ ÁN (chọn nơi lưu trên máy) ===================== */
+const FS_SUPPORTED = (typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function');
+const PROJECTS_INDEX_KEY = 'gpmb_projects_index'; // fallback (trình duyệt không hỗ trợ chọn thư mục)
+function escAttr(s){ return esc(s).replace(/'/g, "\\'"); }
+
+/* --- Lưu tham chiếu tới file đã chọn (FileSystemFileHandle) vào IndexedDB để lần sau bấm tên là mở lại đúng file --- */
+const PROJDB_NAME = 'gpmb_projects_db', PROJDB_STORE = 'handles';
+function projDbOpen(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(PROJDB_NAME, 1);
+    req.onupgradeneeded = ()=>{ req.result.createObjectStore(PROJDB_STORE, {keyPath:'name'}); };
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+async function projDbPut(record){
+  const db = await projDbOpen();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(PROJDB_STORE,'readwrite');
+    tx.objectStore(PROJDB_STORE).put(record);
+    tx.oncomplete = ()=>resolve(); tx.onerror = ()=>reject(tx.error);
+  });
+}
+async function projDbGetAll(){
+  const db = await projDbOpen();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(PROJDB_STORE,'readonly');
+    const req = tx.objectStore(PROJDB_STORE).getAll();
+    req.onsuccess = ()=>resolve(req.result||[]); req.onerror = ()=>reject(req.error);
+  });
+}
+async function projDbDelete(name){
+  const db = await projDbOpen();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(PROJDB_STORE,'readwrite');
+    tx.objectStore(PROJDB_STORE).delete(name);
+    tx.oncomplete = ()=>resolve(); tx.onerror = ()=>reject(tx.error);
+  });
+}
+function listSavedProjectsLegacy(){
+  try{ return JSON.parse(localStorage.getItem(PROJECTS_INDEX_KEY) || '[]'); }
+  catch(err){ return []; }
+}
+function saveProjectsIndexLegacy(list){
+  try{ localStorage.setItem(PROJECTS_INDEX_KEY, JSON.stringify(list)); }catch(err){}
+}
+
+let projectListCache = [];
+async function refreshProjectListCache(){
+  let list = [];
+  if(FS_SUPPORTED){
+    try{
+      const all = await projDbGetAll();
+      list = all.map(r=>({ name:r.name, location:r.location||'', savedAt:r.savedAt||'', source:'fs' }));
+    }catch(err){}
+  }
+  const legacy = listSavedProjectsLegacy().filter(p=>!list.some(l=>l.name===p.name));
+  list = list.concat(legacy.map(p=>({ ...p, source:'legacy' })));
+  projectListCache = list;
+  if(currentTab==='sec-projects') renderMain();
+}
+
+function newProject(){
+  const ok = confirm('Tạo dự án mới sẽ xóa toàn bộ dữ liệu công trình, các biểu tính đang nhập (Biểu đất, Hoa màu, VKT, chấm công, đo vẽ bản đồ...).\n\nCác nội dung đã chỉnh sửa ở mục "Xuất văn bản" (căn cứ pháp lý, tên cơ quan, người ký...) sẽ được GIỮ NGUYÊN.\n\nBạn có chắc chắn muốn tiếp tục?');
+  if(!ok) return;
+  const keepDocInfo = { ...state.docInfo, noticeNo:'', noticeDate:'', decisionNo:'', decisionDate:'', slipNo:'', slipDate:'' };
+  const keepLegalBasis = state.legalBasis.map(x=>({ ...x }));
+  const fresh = buildDefaultState();
+  Object.keys(state).forEach(k=>delete state[k]);
+  Object.assign(state, fresh);
+  state.docInfo = keepDocInfo;
+  state.legalBasis = keepLegalBasis;
+  currentTab = 'sec-tongquan';
+  tinhToan();
+}
+
+/* Lưu dự án — mở hộp thoại "Lưu thành" để người dùng tự chọn thư mục/vị trí lưu (thay vì mặc định vào 1 nơi cố định) */
+async function saveProjectAs(){
+  let name = prompt('Nhập tên dự án để lưu:', state.project.name || '');
+  if(name===null) return;
+  name = name.trim();
+  if(!name){ alert('Vui lòng nhập tên dự án.'); return; }
+  state.project.name = name;
+  const fileName = (safeFileName(name) || 'du-an') + '.json';
+  const jsonStr = JSON.stringify(state, null, 2);
+
+  if(FS_SUPPORTED){
+    try{
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{ description:'Tệp dự án GPMB (JSON)', accept:{'application/json':['.json']} }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(jsonStr);
+      await writable.close();
+      await projDbPut({ name, handle, location: state.project.location||'', savedAt: new Date().toLocaleString('vi-VN') });
+      await refreshProjectListCache();
+      tinhToan();
+      alert('Đã lưu dự án "'+name+'" vào vị trí bạn vừa chọn. Lần sau vào mục "Quản lý dự án" và bấm vào tên để mở lại, làm việc trực tiếp.');
+    }catch(err){
+      if(err && err.name==='AbortError') return; // người dùng bấm Hủy trên hộp thoại chọn nơi lưu
+      console.error(err);
+      alert('Không lưu được file dự án. Vui lòng thử lại.');
+    }
+    return;
+  }
+
+  // Fallback cho trình duyệt không hỗ trợ hộp thoại chọn thư mục (VD Firefox, Safari)
+  try{
+    localStorage.setItem('gpmb_project_'+name, jsonStr);
+    let idx = listSavedProjectsLegacy().filter(p=>p.name!==name);
+    idx.unshift({ name, location: state.project.location||'', savedAt: new Date().toLocaleString('vi-VN') });
+    saveProjectsIndexLegacy(idx);
+  }catch(err){}
+  try{
+    const blob = new Blob([jsonStr], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  }catch(err){}
+  await refreshProjectListCache();
+  tinhToan();
+  alert('Trình duyệt này không hỗ trợ hộp thoại chọn thư mục lưu — đã lưu tạm vào bộ nhớ trình duyệt và tải file "'+fileName+'" về thư mục Tải xuống mặc định.');
+}
+
+/* Mở lại một file .json bất kỳ do người dùng tự chọn (dùng khi đổi máy, mất liên kết, hoặc trình duyệt không hỗ trợ ghi nhớ vị trí) */
+async function openProjectFilePicker(){
+  if(FS_SUPPORTED){
+    try{
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description:'Tệp dự án GPMB (JSON)', accept:{'application/json':['.json']} }],
+        multiple:false
+      });
+      const file = await handle.getFile();
+      const text = await file.text();
+      const data = JSON.parse(text);
+      Object.keys(state).forEach(k=>delete state[k]);
+      Object.assign(state, data);
+      const name = state.project.name || safeFileName(file.name.replace(/\.json$/i,'')) || file.name;
+      await projDbPut({ name, handle, location: state.project.location||'', savedAt: new Date().toLocaleString('vi-VN') });
+      await refreshProjectListCache();
+      currentTab = 'sec-tongquan';
+      tinhToan();
+    }catch(err){
+      if(err && err.name==='AbortError') return;
+      alert('Không mở được file đã chọn. Vui lòng kiểm tra lại tệp .json.');
+    }
+    return;
+  }
+  document.getElementById('projJsonFallbackInput').click();
+}
+function openProjectFallbackFile(evt){
+  const file = evt.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const data = JSON.parse(e.target.result);
+      Object.keys(state).forEach(k=>delete state[k]);
+      Object.assign(state, data);
+      currentTab = 'sec-tongquan';
+      tinhToan();
+    }catch(err){ alert('File JSON không hợp lệ.'); }
+  };
+  reader.readAsText(file);
+  evt.target.value = '';
+}
+
+async function openProject(name){
+  if(FS_SUPPORTED){
+    try{
+      const all = await projDbGetAll();
+      const rec = all.find(r=>r.name===name);
+      if(!rec){ alert('Không tìm thấy dự án trong danh sách.'); return; }
+      const handle = rec.handle;
+      let perm = await handle.queryPermission({mode:'readwrite'});
+      if(perm!=='granted'){ perm = await handle.requestPermission({mode:'readwrite'}); }
+      if(perm!=='granted'){ alert('Cần cấp quyền truy cập file để mở dự án này.'); return; }
+      const file = await handle.getFile();
+      const text = await file.text();
+      const data = JSON.parse(text);
+      Object.keys(state).forEach(k=>delete state[k]);
+      Object.assign(state, data);
+      currentTab = 'sec-tongquan';
+      tinhToan();
+    }catch(err){
+      console.error(err);
+      alert('Không mở được dự án — có thể file đã bị xóa/di chuyển. Vui lòng dùng "📂 Mở tệp dự án (.json)" để chọn lại file.');
+    }
+    return;
+  }
+  try{
+    const raw = localStorage.getItem('gpmb_project_'+name);
+    if(!raw){ alert('Không tìm thấy dữ liệu dự án đã lưu.'); return; }
+    const data = JSON.parse(raw);
+    Object.keys(state).forEach(k=>delete state[k]);
+    Object.assign(state, data);
+    currentTab = 'sec-tongquan';
+    tinhToan();
+  }catch(err){ alert('Không đọc được dữ liệu dự án đã lưu.'); }
+}
+async function deleteProject(name){
+  if(!confirm('Gỡ dự án "'+name+'" khỏi danh sách này? (File đã lưu trên máy của bạn sẽ không bị xóa, chỉ gỡ liên kết trong ứng dụng)')) return;
+  if(FS_SUPPORTED){ try{ await projDbDelete(name); }catch(err){} }
+  try{ localStorage.removeItem('gpmb_project_'+name); }catch(err){}
+  saveProjectsIndexLegacy(listSavedProjectsLegacy().filter(p=>p.name!==name));
+  await refreshProjectListCache();
+  tinhToan();
+}
+function viewProjects(){
+  const list = projectListCache;
+  const cards = list.length ? list.map(p=>`
+    <div class="card">
+      <div class="cardhead">
+        <span style="cursor:pointer;color:var(--navy);" onclick="openProject('${escAttr(p.name)}')">📁 ${esc(p.name)}</span>
+        <span class="toolbar">
+          <button class="btn2 outline" onclick="openProject('${escAttr(p.name)}')">Mở dự án</button>
+          <button class="rowbtn" onclick="deleteProject('${escAttr(p.name)}')" title="Gỡ khỏi danh sách">✕</button>
+        </span>
+      </div>
+      <div class="cardbody"><p class="note" style="margin:0;">Địa điểm: ${esc(p.location||'—')} &nbsp;•&nbsp; Lưu lúc: ${esc(p.savedAt||'')}</p></div>
+    </div>`).join('') : `<p class="note">Chưa có dự án nào trong danh sách. Đặt tên dự án ở đầu trang rồi bấm "💾 Lưu dự án" để chọn nơi lưu và ghi lại vào danh sách này.</p>`;
+  const fsNote = FS_SUPPORTED
+    ? `<p class="note">Khi bấm "💾 Lưu dự án", trình duyệt sẽ mở hộp thoại để bạn tự chọn thư mục và tên file lưu trên máy (không lưu cố định vào 1 nơi). Ứng dụng ghi nhớ vị trí file để lần sau bấm vào tên là mở lại trực tiếp. Nếu trình duyệt hỏi lại quyền truy cập file, hãy bấm "Cho phép/Allow".</p>`
+    : `<p class="note">Trình duyệt hiện tại không hỗ trợ hộp thoại chọn thư mục lưu, nên dữ liệu được lưu tạm trong bộ nhớ trình duyệt (localStorage) và tải kèm 1 file .json về thư mục Tải xuống mặc định. Nên dùng Chrome/Edge trên máy tính để chọn được thư mục lưu theo ý muốn.</p>`;
+  return `
+  <div class="panel-head"><div><h2><span class="tag">14</span>Quản lý dự án đã lưu</h2>
+    <p>Lưu dự án ra file trên máy theo vị trí bạn tự chọn — lần sau chỉ cần bấm vào tên dự án là mở ra và làm việc trực tiếp.</p></div>
+    <div class="toolbar">
+      <button class="btn2 gold" onclick="saveProjectAs()">💾 Lưu dự án hiện tại</button>
+      <button class="btn2 outline" onclick="openProjectFilePicker()">📂 Mở tệp dự án (.json)</button>
+      <input type="file" id="projJsonFallbackInput" accept=".json" style="display:none" onchange="openProjectFallbackFile(event)">
+    </div>
+  </div>
+  ${cards}
+  ${fsNote}
+  `;
 }
 function sheetWithTitle(dataRows, extraTitleLines){
   extraTitleLines = extraTitleLines || [];
@@ -1465,8 +1735,8 @@ function exportCropsExcel(){
 }
 function exportVktExcel(){
   const rows = state.vkt.filter(r=>r.name).map((r,i)=>({
-    STT:i+1,'Chủ sở hữu':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Tên công trình':r.workName,
-    'Đơn vị tính':r.unit,'Khối lượng':num(r.qty),'Đơn giá (đ)':num(r.price),'Hệ số':(r.heso===''||r.heso===undefined?1:num(r.heso)),
+    STT:i+1,'Chủ sở hữu':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Hạng mục VKT':r.workName,
+    'Đơn vị tính':vktUnitFor(r.workName),'Khối lượng':num(r.qty),'Đơn giá (đ)':vktPriceFor(r.workName),'Hệ số':vktHesoFor(r.workName),
     'Thành tiền (đ)':vktAmount(r),'Ghi chú':r.note }));
   downloadSheet(rows, 'Bieu VKT', '5. Bieu VKT');
 }
@@ -1493,6 +1763,13 @@ function exportLandPriceExcel(){
 function exportCropPriceExcel(){
   const rows = state.cropPrices.filter(r=>r.name).map((r,i)=>({STT:i+1,'Tên cây cối':r.name,'Đơn vị tính':r.unit,'Đơn giá (đ)':num(r.price)}));
   downloadSheet(rows, 'Bang gia hoa mau', '8. Bang gia hoa mau');
+}
+function exportVktPriceExcel(){
+  const rows = state.vktPrices.filter(r=>r.name).map((r,i)=>{
+    const heso = (r.heso===''||r.heso===undefined||r.heso===null) ? 1 : num(r.heso);
+    return {STT:i+1,'Hạng mục':r.name,'Đơn vị tính':r.unit,'Đơn giá (đ)':num(r.price),'Hệ số':heso,'Thành tiền (đ)':num(r.price)*heso};
+  });
+  downloadSheet(rows, 'Bang gia VKT', '9. Bang gia VKT');
 }
 function exportStaffExcel(){
   const rows = state.staffCost.map(r=>r.header
@@ -1539,8 +1816,8 @@ function exportExcel(){
     'Thành tiền (đ)':cropAmount(r),'Ghi chú':r.note }));
   XLSX.utils.book_append_sheet(wb, sheetWithTitle(cropRows), 'Hoa mau');
   const vktRows = state.vkt.filter(r=>r.name).map((r,i)=>({
-    STT:i+1,'Chủ sở hữu':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Tên công trình':r.workName,
-    'Đơn vị tính':r.unit,'Khối lượng':num(r.qty),'Đơn giá (đ)':num(r.price),'Hệ số':(r.heso===''||r.heso===undefined?1:num(r.heso)),
+    STT:i+1,'Chủ sở hữu':r.name,'Năm sinh':r.byear,'Số CCCD':r.cccd,'Hạng mục VKT':r.workName,
+    'Đơn vị tính':vktUnitFor(r.workName),'Khối lượng':num(r.qty),'Đơn giá (đ)':vktPriceFor(r.workName),'Hệ số':vktHesoFor(r.workName),
     'Thành tiền (đ)':vktAmount(r),'Ghi chú':r.note }));
   XLSX.utils.book_append_sheet(wb, sheetWithTitle(vktRows), 'Bieu VKT');
   const markerRows = state.landMarkers.map((r,i)=>({STT:i+1,'Nội dung':r.name,'Số mốc':num(r.qty),'Đơn giá (đ/mốc)':num(r.price),'Thành tiền (đ)':markerAmount(r),'Ghi chú':r.note}));
@@ -1561,6 +1838,11 @@ function exportExcel(){
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lp), 'Bang Gia');
   const cp = state.cropPrices.filter(r=>r.name).map((r,i)=>({STT:i+1,'Tên cây cối':r.name,'Đơn vị tính':r.unit,'Đơn giá':r.price}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cp), 'Bang gia hoa mau');
+  const vp = state.vktPrices.filter(r=>r.name).map((r,i)=>{
+    const heso = (r.heso===''||r.heso===undefined||r.heso===null) ? 1 : num(r.heso);
+    return {STT:i+1,'Hạng mục':r.name,'Đơn vị tính':r.unit,'Đơn giá':r.price,'Hệ số':heso,'Thành tiền':num(r.price)*heso};
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(vp), 'Bang gia VKT');
   const sc = state.staffCost.map(r=>r.header
     ? ({'Mục':r.section,'Nội dung chi':r.desc,'Đơn vị tính':'','Mức chi':'','Số ngày công':'','Thành tiền':''})
     : ({'Mục':r.code,'Nội dung chi':r.desc,'Đơn vị tính':r.unit,'Mức chi':num(r.rate),'Số ngày công':num(r.days),'Thành tiền':staffAmount(r)}));
@@ -1925,6 +2207,7 @@ function exportHouseholdWord(){
 
 /* ===================== INIT ===================== */
 renderMain();
+refreshProjectListCache();
 </script>
 </body>
 </html>
