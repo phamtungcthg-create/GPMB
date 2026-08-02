@@ -149,9 +149,78 @@
   .modal-box .mb{padding:14px 18px;overflow:auto;}
   .modal-box textarea{width:100%;height:320px;font-family:'Roboto Mono',monospace;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:10px;}
   .modal-box .mf{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
+  /* ===== ĐĂNG NHẬP / ĐỔI MẬT KHẨU ===== */
+  body:not(.logged-in) header.app-head,
+  body:not(.logged-in) .layout,
+  body:not(.logged-in) footer{display:none;}
+  .login-overlay{position:fixed;inset:0;background:linear-gradient(160deg,var(--navy-deep) 0%,var(--navy) 60%,#12324f 100%);
+    display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .login-box{background:#fff;border-radius:10px;padding:32px 30px;width:100%;max-width:360px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center;border-top:4px solid var(--gold);}
+  .login-box .login-seal{width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--gold-light);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;margin:0 auto 14px;}
+  .login-box h2{margin:0 0 4px;font-size:18px;color:var(--navy);}
+  .login-box p{margin:0 0 20px;font-size:12px;color:var(--ink-soft);}
+  .login-field{text-align:left;margin-bottom:12px;}
+  .login-field label{display:block;font-size:11.5px;color:var(--ink-soft);margin-bottom:4px;font-weight:600;}
+  .login-field input{width:100%;border:1px solid var(--line);border-radius:5px;padding:9px 10px;
+    font-family:inherit;font-size:13.5px;color:var(--ink);}
+  .login-field input:focus{outline:none;border-color:var(--gold);}
+  .login-error{min-height:16px;color:var(--red);font-size:12px;font-weight:600;margin-bottom:6px;}
+  .btn-login{width:100%;background:var(--red);color:#fff;border:none;padding:11px;border-radius:6px;
+    font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;}
+  .btn-login:hover{background:#c14336;}
+  .login-hint{margin-top:14px;font-size:11px;color:#9aa8b8;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(8,20,35,.55);display:none;align-items:center;
+    justify-content:center;z-index:110;padding:20px;}
+  .modal-box{background:#fff;border-radius:10px;padding:24px 26px;width:100%;max-width:360px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);border-top:4px solid var(--navy);}
+  .modal-box h3{margin:0 0 16px;color:var(--navy);font-size:16px;}
 </style>
 </head>
 <body>
+
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <div class="login-seal">GPMB</div>
+    <h2>Đăng nhập hệ thống</h2>
+    <p>Phần mềm tính toán Bồi thường, Hỗ trợ, GPMB</p>
+    <div class="login-field">
+      <label>Tên đăng nhập</label>
+      <input id="login-user" type="text" placeholder="Nhập tên đăng nhập" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label>Mật khẩu</label>
+      <input id="login-pass" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+    </div>
+    <div class="login-error" id="login-error"></div>
+    <button class="btn-login" onclick="doLogin()">ĐĂNG NHẬP</button>
+    <div class="login-hint">Liên hệ quản trị viên nếu quên mật khẩu.</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="pwd-modal">
+  <div class="modal-box">
+    <h3>🔒 Đổi mật khẩu</h3>
+    <div class="login-field">
+      <label>Mật khẩu hiện tại</label>
+      <input id="pwd-old" type="password" autocomplete="current-password">
+    </div>
+    <div class="login-field">
+      <label>Mật khẩu mới</label>
+      <input id="pwd-new" type="password" autocomplete="new-password">
+    </div>
+    <div class="login-field">
+      <label>Nhập lại mật khẩu mới</label>
+      <input id="pwd-new2" type="password" autocomplete="new-password">
+    </div>
+    <div class="login-error" id="pwd-error"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+      <button class="btn2 outline" onclick="closePwdModal()">Hủy</button>
+      <button class="btn2 gold" onclick="doChangePassword()">Lưu mật khẩu mới</button>
+    </div>
+  </div>
+</div>
 
 <header class="app-head">
   <div class="head-row">
@@ -171,6 +240,8 @@
         <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
       </label>
       <button class="btn gold" onclick="exportExcel()">📊 Xuất Excel</button>
+      <button class="btn" onclick="openPwdModal()">🔑 Đổi mật khẩu</button>
+      <button class="btn" onclick="logout()">🚪 Đăng xuất</button>
     </div>
   </div>
   <div class="proj-line">
@@ -191,6 +262,87 @@
 <footer>Công cụ tính toán tham khảo — vui lòng đối chiếu với quy định hiện hành của tỉnh Tuyên Quang và văn bản pháp luật đất đai (Luật Đất đai 2024, Nghị định 151/2025/NĐ-CP và các văn bản sửa đổi) trước khi phê duyệt, ban hành chính thức. Các mẫu văn bản xuất ra (Thông báo thu hồi đất, Quyết định, Biểu 3B...) là bản tham khảo theo cấu trúc phổ biến, cần đối chiếu với mẫu hiện hành trước khi sử dụng.</footer>
 
 <script>
+/* ===================== ĐĂNG NHẬP / ĐỔI MẬT KHẨU ===================== */
+const AUTH_USER = 'Admin';
+const AUTH_PASS_KEY = 'gpmb_auth_pass';
+const AUTH_SESSION_KEY = 'gpmb_logged_in';
+
+function getStoredPass(){
+  return localStorage.getItem(AUTH_PASS_KEY) || 'Admin';
+}
+function setStoredPass(p){
+  localStorage.setItem(AUTH_PASS_KEY, p);
+}
+function doLogin(){
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  if(u === AUTH_USER && p === getStoredPass()){
+    err.textContent = '';
+    sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+    document.body.classList.add('logged-in');
+    document.getElementById('login-overlay').style.display = 'none';
+  } else {
+    err.textContent = 'Sai tên đăng nhập hoặc mật khẩu!';
+  }
+}
+function logout(){
+  if(!confirm('Bạn có chắc muốn đăng xuất?')) return;
+  sessionStorage.removeItem(AUTH_SESSION_KEY);
+  document.body.classList.remove('logged-in');
+  document.getElementById('login-overlay').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').textContent = '';
+}
+function checkSession(){
+  if(sessionStorage.getItem(AUTH_SESSION_KEY) === '1'){
+    document.body.classList.add('logged-in');
+    document.getElementById('login-overlay').style.display = 'none';
+  }
+}
+function openPwdModal(){
+  document.getElementById('pwd-old').value = '';
+  document.getElementById('pwd-new').value = '';
+  document.getElementById('pwd-new2').value = '';
+  document.getElementById('pwd-error').textContent = '';
+  document.getElementById('pwd-modal').style.display = 'flex';
+}
+function closePwdModal(){
+  document.getElementById('pwd-modal').style.display = 'none';
+}
+function doChangePassword(){
+  const oldP = document.getElementById('pwd-old').value;
+  const newP = document.getElementById('pwd-new').value;
+  const new2 = document.getElementById('pwd-new2').value;
+  const err = document.getElementById('pwd-error');
+  if(oldP !== getStoredPass()){
+    err.textContent = 'Mật khẩu hiện tại không đúng!';
+    return;
+  }
+  if(!newP || newP.length < 4){
+    err.textContent = 'Mật khẩu mới phải có ít nhất 4 ký tự!';
+    return;
+  }
+  if(newP !== new2){
+    err.textContent = 'Mật khẩu nhập lại không khớp!';
+    return;
+  }
+  setStoredPass(newP);
+  closePwdModal();
+  alert('Đổi mật khẩu thành công! Vui lòng dùng mật khẩu mới cho lần đăng nhập sau.');
+}
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter') return;
+  const loginOverlay = document.getElementById('login-overlay');
+  const pwdModal = document.getElementById('pwd-modal');
+  if(loginOverlay && loginOverlay.style.display !== 'none' && !document.body.classList.contains('logged-in')){
+    doLogin();
+  } else if(pwdModal && pwdModal.style.display === 'flex'){
+    doChangePassword();
+  }
+});
+
 /* ===================== TAB DEFINITIONS ===================== */
 const TABS = [
   {id:'sec-tongquan', n:'∑', label:'Tổng hợp'},
@@ -2206,6 +2358,7 @@ function exportHouseholdWord(){
 }
 
 /* ===================== INIT ===================== */
+checkSession();
 renderMain();
 refreshProjectListCache();
 </script>
