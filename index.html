@@ -240,7 +240,7 @@
         <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
       </label>
       <button class="btn gold" onclick="exportExcel()">📊 Xuất Excel</button>
-      <button class="btn" onclick="openPwdModal()">🔑 Đổi mật khẩu</button>
+      <button class="btn" onclick="openPwdModal()" disabled title="Tính năng đang tạm khóa" style="opacity:.45;cursor:not-allowed;">🔒 Đổi mật khẩu (tạm khóa)</button>
       <button class="btn" onclick="logout()">🚪 Đăng xuất</button>
     </div>
   </div>
@@ -263,12 +263,12 @@
 
 <script>
 /* ===================== ĐĂNG NHẬP / ĐỔI MẬT KHẨU ===================== */
-const AUTH_USER = 'Admin';
+const AUTH_USER = 'admin';
 const AUTH_PASS_KEY = 'gpmb_auth_pass';
 const AUTH_SESSION_KEY = 'gpmb_logged_in';
 
 function getStoredPass(){
-  return localStorage.getItem(AUTH_PASS_KEY) || 'Admin';
+  return localStorage.getItem(AUTH_PASS_KEY) || 'admin';
 }
 function setStoredPass(p){
   localStorage.setItem(AUTH_PASS_KEY, p);
@@ -301,7 +301,12 @@ function checkSession(){
     document.getElementById('login-overlay').style.display = 'none';
   }
 }
+const PWD_CHANGE_LOCKED = true; // Đặt lại thành false để mở khóa tính năng đổi mật khẩu
 function openPwdModal(){
+  if(PWD_CHANGE_LOCKED){
+    alert('Tính năng đổi mật khẩu đang tạm khóa. Vui lòng liên hệ quản trị viên nếu cần đổi mật khẩu.');
+    return;
+  }
   document.getElementById('pwd-old').value = '';
   document.getElementById('pwd-new').value = '';
   document.getElementById('pwd-new2').value = '';
